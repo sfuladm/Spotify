@@ -6,12 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="SingLive" />
-  <meta name="theme-color" content="#07070a" />
-  <title>SingLive — Apple Music Style Spotify Karaoke</title>
-  <!-- Google Fonts: Inter -->
+  <meta name="theme-color" content="#060609" />
+  <title>SingLive — Pro Karaoke Studio for Spotify</title>
+
+  <!-- Google Fonts for Typography Studio -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&family=Nunito:wght@500;600;700;800;900&family=Oswald:wght@500;600;700&family=Playfair+Display:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -19,14 +21,38 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
           },
         },
       },
     };
   </script>
+
   <style>
-    /* Base & Reset */
+    /* =========================================================================
+       DESIGN TOKENS & LIVE TYPOGRAPHY CSS VARIABLES
+       ========================================================================= */
+    :root {
+      --lyric-font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+      --lyric-size: 32px;
+      --lyric-weight: 800;
+      --lyric-align: left;
+      --lyric-line-height: 1.24;
+      --lyric-letter-spacing: -0.02em;
+      --lyric-gap: 22px;
+      --lyric-case: none;
+
+      --lyric-active-color: #ffffff;
+      --lyric-inactive-color: #ffffff;
+      --lyric-inactive-opacity: 0.42;
+      --lyric-glow-strength: 0.35;
+      --lyric-stroke-width: 0px;
+      --lyric-blur-max: 2.2px;
+
+      --album-accent: #1ed760;
+      --album-accent-2: #6366f1;
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -38,131 +64,240 @@
       width: 100%;
       height: 100dvh;
       min-height: 100dvh;
-      background-color: #07070a;
+      background-color: #060609;
       color: #ffffff;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
       overflow: hidden;
       user-select: none;
       overscroll-behavior: none;
     }
 
-    /* 3-Layer Dynamic Full-Bleed Album Artwork Aurora Mesh Background */
+    /* =========================================================================
+       3-LAYER DYNAMIC ALBUM ARTWORK AURORA BACKGROUND
+       ========================================================================= */
     .ambient-stage {
       position: fixed;
       inset: 0;
       z-index: 0;
       overflow: hidden;
-      background: radial-gradient(circle at 20% 20%, #1a162b 0%, #07070a 80%);
+      background: radial-gradient(circle at 25% 20%, #161426 0%, #050508 85%);
       pointer-events: none;
     }
 
     .ambient-layer {
       position: absolute;
-      inset: -30%;
+      inset: -32%;
       background-size: cover;
       background-position: center;
-      filter: blur(90px) saturate(200%) brightness(0.58);
+      filter: blur(95px) saturate(210%) brightness(0.55);
       transform: scale(1.2) translate3d(0, 0, 0);
       opacity: 0;
-      transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: ambientDriftPrimary 28s ease-in-out infinite alternate;
+      transition: opacity 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: ambientDriftPrimary 30s ease-in-out infinite alternate;
       will-change: transform, opacity;
     }
 
     .ambient-layer.visible {
-      opacity: 0.88;
+      opacity: 0.9;
     }
 
     .ambient-aurora-orb {
       position: absolute;
       inset: -25%;
-      background-size: cover;
-      background-position: 75% 25%;
+      background:
+        radial-gradient(circle at 30% 30%, var(--album-accent) 0%, transparent 52%),
+        radial-gradient(circle at 75% 70%, var(--album-accent-2) 0%, transparent 55%);
       mix-blend-mode: screen;
-      filter: blur(110px) saturate(220%) brightness(0.42);
-      opacity: 0;
-      transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: ambientDriftSecondary 22s ease-in-out infinite alternate-reverse;
-      will-change: transform, opacity;
-    }
-
-    .ambient-aurora-orb.visible {
-      opacity: 0.55;
+      filter: blur(110px);
+      opacity: 0.28;
+      transition: background 1.4s ease, opacity 1.4s ease;
+      animation: ambientDriftSecondary 24s ease-in-out infinite alternate-reverse;
+      will-change: transform;
     }
 
     .ambient-vignette {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 40%, rgba(10, 10, 16, 0.08) 0%, rgba(5, 5, 10, 0.76) 100%),
-        linear-gradient(180deg, rgba(6, 6, 10, 0.68) 0%, rgba(6, 6, 10, 0.06) 24%, rgba(6, 6, 10, 0.1) 74%, rgba(6, 6, 10, 0.88) 100%);
-      pointer-events: none;
+        radial-gradient(circle at 50% 42%, rgba(8, 8, 14, 0.08) 0%, rgba(4, 4, 8, 0.78) 100%),
+        linear-gradient(180deg, rgba(5, 5, 9, 0.68) 0%, rgba(5, 5, 9, 0.05) 22%, rgba(5, 5, 9, 0.08) 76%, rgba(5, 5, 9, 0.88) 100%);
     }
 
     @keyframes ambientDriftPrimary {
-      0% {
-        transform: scale(1.18) translate3d(-4%, -2%, 0) rotate(0deg);
-      }
-      50% {
-        transform: scale(1.3) translate3d(3%, 2%, 0) rotate(5deg);
-      }
-      100% {
-        transform: scale(1.22) translate3d(-2%, 4%, 0) rotate(-4deg);
-      }
+      0% { transform: scale(1.18) translate3d(-4%, -2%, 0) rotate(0deg); }
+      50% { transform: scale(1.3) translate3d(3%, 2%, 0) rotate(5deg); }
+      100% { transform: scale(1.22) translate3d(-2%, 4%, 0) rotate(-4deg); }
     }
 
     @keyframes ambientDriftSecondary {
-      0% {
-        transform: scale(1.25) translate3d(5%, 3%, 0) rotate(0deg);
-      }
-      100% {
-        transform: scale(1.35) translate3d(-5%, -4%, 0) rotate(-7deg);
-      }
+      0% { transform: scale(1.15) translate3d(5%, 3%, 0) rotate(0deg); }
+      100% { transform: scale(1.3) translate3d(-5%, -4%, 0) rotate(-6deg); }
     }
 
-    /* Glassmorphism Utilities */
+    /* =========================================================================
+       APP SHELL & SOFTWARE 90° ROTATION FOR IPHONE PORTRAIT LOCK
+       ========================================================================= */
+    #appShell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Software 90° Widescreen Theater Rotation (bypasses iOS Portrait Orientation Lock) */
+    body.soft-rotated #appShell {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 100dvh;
+      height: 100vw;
+      transform: translate(-50%, -50%) rotate(90deg);
+      padding-top: env(safe-area-inset-right);
+      padding-bottom: env(safe-area-inset-left);
+      padding-left: env(safe-area-inset-top);
+      padding-right: env(safe-area-inset-bottom);
+    }
+
+    /* Glassmorphism Surfaces */
     .glass-pill {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(24px) saturate(170%);
-      -webkit-backdrop-filter: blur(24px) saturate(170%);
+      background: rgba(255, 255, 255, 0.085);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
     }
 
     .glass-card {
-      background: rgba(18, 18, 26, 0.74);
-      backdrop-filter: blur(32px) saturate(180%);
-      -webkit-backdrop-filter: blur(32px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      background: rgba(16, 16, 24, 0.8);
+      backdrop-filter: blur(34px) saturate(185%);
+      -webkit-backdrop-filter: blur(34px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
     }
 
-    /* Top HUD & Bottom Dock Smooth Transitions + Theater Full View Auto-Hide */
+    /* =========================================================================
+       TOP HUD & BOTTOM DOCK + THEATER FULL VIEW AUTO-HIDE
+       ========================================================================= */
     #topHudBar {
-      padding-top: max(0.65rem, env(safe-area-inset-top));
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      padding-top: max(0.55rem, env(safe-area-inset-top));
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
       will-change: transform, opacity;
     }
 
     #playerDock {
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
       will-change: transform, opacity;
     }
 
     body.theater-mode.hud-hidden #topHudBar {
       opacity: 0;
-      transform: translate3d(0, -110%, 0);
+      transform: translate3d(0, -115%, 0);
       pointer-events: none;
     }
 
     body.theater-mode.hud-hidden #playerDock {
       opacity: 0;
-      transform: translate3d(0, 115%, 0);
+      transform: translate3d(0, 118%, 0);
       pointer-events: none;
     }
 
-    /* Lyrics Viewport & Edge Masking (Spring-Driven Scroll — No Native Smooth Override) */
+    body.theater-mode.hud-hidden #landscapeSidebar {
+      opacity: 0;
+      transform: translate3d(-105%, 0, 0);
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       PORTRAIT & LANDSCAPE WIDESCREEN SPLIT-SCREEN ERGONOMICS
+       ========================================================================= */
+    #mainStageGrid {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #landscapeSidebar {
+      display: none;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    }
+
+    /* Physical Landscape (iPhone 17 Pro / Mobile / Tablet Landscape) OR Software 90° Rotated Mode */
+    @media (orientation: landscape) and (max-height: 620px) {
+      #topHudBar {
+        padding-top: 0.4rem;
+        padding-bottom: 0.25rem;
+      }
+
+      #mainStageGrid {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 0.75rem;
+        padding: 0 0.75rem max(0.5rem, env(safe-area-inset-bottom)) 0.75rem;
+      }
+
+      #landscapeSidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 35%;
+        max-width: 340px;
+        min-width: 240px;
+        shrink: 0;
+      }
+
+      #playerDock {
+        display: none !important;
+      }
+
+      body.hide-landscape-sidebar #landscapeSidebar {
+        display: none !important;
+      }
+    }
+
+    /* Mirror Landscape Split-Screen when Software 90° Rotation is active */
+    body.soft-rotated #topHudBar {
+      padding-top: 0.45rem;
+      padding-bottom: 0.25rem;
+    }
+
+    body.soft-rotated #mainStageGrid {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 0.75rem;
+      padding: 0 0.75rem 0.5rem 0.75rem;
+    }
+
+    body.soft-rotated #landscapeSidebar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 35%;
+      max-width: 340px;
+      min-width: 230px;
+    }
+
+    body.soft-rotated #playerDock {
+      display: none !important;
+    }
+
+    body.soft-rotated.hide-landscape-sidebar #landscapeSidebar {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       LYRICS SCROLLER & CUSTOMIZABLE TYPOGRAPHY ENGINE
+       ========================================================================= */
     .lyrics-scroller {
       height: 100%;
       width: 100%;
@@ -174,18 +309,18 @@
       mask-image: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0, 0, 0, 0.3) 8%,
-        #000000 20%,
-        #000000 78%,
+        rgba(0, 0, 0, 0.35) 8%,
+        #000000 18%,
+        #000000 80%,
         rgba(0, 0, 0, 0.25) 92%,
         transparent 100%
       );
       -webkit-mask-image: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0, 0, 0, 0.3) 8%,
-        #000000 20%,
-        #000000 78%,
+        rgba(0, 0, 0, 0.35) 8%,
+        #000000 18%,
+        #000000 80%,
         rgba(0, 0, 0, 0.25) 92%,
         transparent 100%
       );
@@ -195,77 +330,135 @@
       display: none;
     }
 
-    /* Apple Music Sing Kinetic Lyric Lines (GPU-Composited Depth & Sweep) */
+    #lyricsContainer {
+      display: flex;
+      flex-direction: column;
+      gap: var(--lyric-gap);
+      text-align: var(--lyric-align);
+    }
+
     .lyric-line {
       --line-progress: 0%;
-      transform-origin: left center;
+      font-family: var(--lyric-font);
+      font-size: var(--lyric-size);
+      font-weight: var(--lyric-weight);
+      line-height: var(--lyric-line-height);
+      letter-spacing: var(--lyric-letter-spacing);
+      text-transform: var(--lyric-case);
+      -webkit-text-stroke: var(--lyric-stroke-width) rgba(0, 0, 0, 0.72);
+      paint-order: stroke fill;
+      transform-origin: var(--lyric-align) center;
       transition:
-        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-        background-color 0.25s ease;
+        transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.28s ease,
+        box-shadow 0.28s ease;
       cursor: pointer;
-      border-radius: 16px;
+      border-radius: 18px;
       will-change: transform, opacity, filter;
+      word-break: break-word;
     }
 
     .lyric-line:hover {
-      background: rgba(255, 255, 255, 0.05);
+      background-color: rgba(255, 255, 255, 0.05);
     }
 
-    /* Progressive Distance-Based Depth Tiers */
+    /* Distance-Based Depth Tiers (Driven by User's Inactive Color, Opacity & Blur Sliders) */
+    .lyric-line.dist-1 {
+      color: var(--lyric-inactive-color);
+      opacity: var(--lyric-inactive-opacity);
+      transform: translate3d(0, 0, 0) scale(0.95);
+      filter: blur(calc(var(--lyric-blur-max) * 0.22));
+    }
+
+    .lyric-line.dist-2 {
+      color: var(--lyric-inactive-color);
+      opacity: calc(var(--lyric-inactive-opacity) * 0.72);
+      transform: translate3d(0, 0, 0) scale(0.925);
+      filter: blur(calc(var(--lyric-blur-max) * 0.55));
+    }
+
+    .lyric-line.dist-far {
+      color: var(--lyric-inactive-color);
+      opacity: calc(var(--lyric-inactive-opacity) * 0.48);
+      transform: translate3d(0, 0, 0) scale(0.9);
+      filter: blur(var(--lyric-blur-max));
+    }
+
+    .lyric-line.past-line {
+      color: var(--lyric-inactive-color);
+      opacity: calc(var(--lyric-inactive-opacity) * 0.56);
+      transform: translate3d(0, 0, 0) scale(0.92);
+      filter: blur(calc(var(--lyric-blur-max) * 0.75));
+    }
+
+    .lyric-line:not(.dist-0):hover {
+      opacity: 0.85;
+      filter: blur(0px);
+    }
+
+    /* =========================================================================
+       4 KARAOKE ACTIVE HIGHLIGHT MODES
+       ========================================================================= */
     .lyric-line.dist-0 {
       opacity: 1;
       transform: translate3d(0, 0, 0) scale(1);
       filter: blur(0px);
+    }
+
+    /* Mode 1: Luminous Sweep (Real-time left-to-right vocal fill) */
+    body.hl-sweep .lyric-line.dist-0 {
       background-image: linear-gradient(
         90deg,
-        #ffffff 0%,
-        #ffffff var(--line-progress),
-        rgba(255, 255, 255, 0.44) calc(var(--line-progress) + 9%),
-        rgba(255, 255, 255, 0.44) 100%
+        var(--lyric-active-color) 0%,
+        var(--lyric-active-color) var(--line-progress),
+        color-mix(in srgb, var(--lyric-active-color) 38%, transparent) calc(var(--line-progress) + 8%),
+        color-mix(in srgb, var(--lyric-active-color) 38%, transparent) 100%
       );
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 32px rgba(255, 255, 255, 0.24);
+      filter: drop-shadow(0 0 calc(24px * var(--lyric-glow-strength)) color-mix(in srgb, var(--lyric-active-color) 65%, transparent));
     }
 
-    .lyric-line.dist-1 {
-      opacity: 0.46;
-      transform: translate3d(0, 0, 0) scale(0.95);
-      filter: blur(0.35px);
-      color: rgba(255, 255, 255, 0.9);
+    /* Mode 2: Solid Pop */
+    body.hl-solid .lyric-line.dist-0 {
+      color: var(--lyric-active-color);
+      text-shadow: 0 0 calc(28px * var(--lyric-glow-strength)) color-mix(in srgb, var(--lyric-active-color) 65%, transparent);
     }
 
-    .lyric-line.dist-2 {
-      opacity: 0.3;
-      transform: translate3d(0, 0, 0) scale(0.925);
-      filter: blur(0.9px);
-      color: rgba(255, 255, 255, 0.82);
+    /* Mode 3: Neon Stage Glow */
+    body.hl-neon .lyric-line.dist-0 {
+      color: #ffffff;
+      text-shadow:
+        0 0 10px var(--lyric-active-color),
+        0 0 calc(26px * max(0.35, var(--lyric-glow-strength))) var(--lyric-active-color),
+        0 0 calc(52px * max(0.35, var(--lyric-glow-strength))) var(--lyric-active-color);
     }
 
-    .lyric-line.dist-far {
-      opacity: 0.18;
-      transform: translate3d(0, 0, 0) scale(0.9);
-      filter: blur(1.65px);
-      color: rgba(255, 255, 255, 0.72);
+    /* Mode 4: High-Contrast Pill */
+    body.hl-pill .lyric-line.dist-0 {
+      color: var(--lyric-active-color);
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid color-mix(in srgb, var(--lyric-active-color) 40%, rgba(255, 255, 255, 0.2));
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35);
+      text-shadow: 0 0 calc(20px * var(--lyric-glow-strength)) color-mix(in srgb, var(--lyric-active-color) 55%, transparent);
     }
 
-    .lyric-line.past-line {
-      opacity: 0.22;
-      transform: translate3d(0, 0, 0) scale(0.92);
-      filter: blur(1.35px);
-      color: rgba(255, 255, 255, 0.75);
+    /* Plain unsynced lyrics */
+    .lyric-line.plain {
+      color: var(--lyric-active-color);
+      opacity: 0.9;
+      transform: translate3d(0, 0, 0) scale(1);
+      filter: none;
+      cursor: default;
     }
 
-    .lyric-line:not(.dist-0):hover {
-      opacity: 0.82;
-      filter: blur(0px);
-    }
-
-    /* Staggered Upward Cascade Entrance on Track Change */
+    /* Staggered Upward Cascade on Song Change */
     @keyframes lyricCascadeIn {
       0% {
         opacity: 0;
@@ -278,100 +471,129 @@
     }
 
     .lyric-cascade-enter {
-      animation: lyricCascadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+      animation: lyricCascadeIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 
-    /* Plain (unsynced) lyric mode */
-    .lyric-line.plain {
-      opacity: 0.88;
-      transform: translate3d(0, 0, 0) scale(1);
-      filter: none;
-      color: #ffffff;
-      cursor: default;
-    }
-
-    /* Font size presets (Automatically boosted slightly in Theater Full View) */
-    .font-preset-sm .lyric-line {
-      font-size: clamp(1.38rem, 2.8vw, 2.25rem);
-      line-height: 1.3;
-    }
-    .font-preset-md .lyric-line {
-      font-size: clamp(1.78rem, 3.8vw, 3.05rem);
-      line-height: 1.24;
-    }
-    .font-preset-lg .lyric-line {
-      font-size: clamp(2.18rem, 4.7vw, 3.8rem);
-      line-height: 1.18;
-    }
-
-    body.theater-mode .font-preset-sm .lyric-line {
-      font-size: clamp(1.55rem, 3.2vw, 2.5rem);
-    }
-    body.theater-mode .font-preset-md .lyric-line {
-      font-size: clamp(1.98rem, 4.3vw, 3.35rem);
-    }
-    body.theater-mode .font-preset-lg .lyric-line {
-      font-size: clamp(2.4rem, 5.2vw, 4.1rem);
-    }
-
-    /* Custom Range Scrubber */
-    input[type='range'].scrubber {
+    /* =========================================================================
+       CUSTOM SLIDERS & TYPOGRAPHY STUDIO DRAWER
+       ========================================================================= */
+    input[type='range'].studio-slider {
       -webkit-appearance: none;
       appearance: none;
       background: transparent;
       cursor: pointer;
     }
 
-    input[type='range'].scrubber::-webkit-slider-runnable-track {
+    input[type='range'].studio-slider::-webkit-slider-runnable-track {
       height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.2);
     }
 
-    input[type='range'].scrubber::-webkit-slider-thumb {
+    input[type='range'].studio-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 13px;
-      height: 13px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       background: #ffffff;
-      margin-top: -4px;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+      margin-top: -5.5px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
       transition: transform 0.15s ease;
     }
 
-    input[type='range'].scrubber:hover::-webkit-slider-thumb {
+    input[type='range'].studio-slider:active::-webkit-slider-thumb {
       transform: scale(1.25);
     }
 
-    /* Equalizer Pulse Bars */
+    /* Typography Studio Responsive Drawer (Bottom Sheet in Portrait, Right Drawer in Landscape) */
+    #textStudioDrawer {
+      position: fixed;
+      z-index: 45;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 54dvh;
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      transform: translate3d(0, 105%, 0);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    #textStudioDrawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (orientation: landscape) and (max-height: 620px) {
+      #textStudioDrawer {
+        top: 0;
+        left: auto;
+        right: 0;
+        bottom: 0;
+        width: min(390px, 48vw);
+        max-height: 100dvh;
+        border-radius: 28px 0 0 28px;
+        padding-top: max(0.75rem, env(safe-area-inset-top));
+        padding-right: max(1rem, env(safe-area-inset-right));
+        transform: translate3d(105%, 0, 0);
+      }
+      #textStudioDrawer.open {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    body.soft-rotated #textStudioDrawer {
+      top: 0;
+      left: auto;
+      right: 0;
+      bottom: 0;
+      width: 340px;
+      max-height: 100%;
+      border-radius: 28px 0 0 28px;
+      transform: translate3d(105%, 0, 0);
+    }
+
+    body.soft-rotated #textStudioDrawer.open {
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Equalizer Bars */
     .eq-bar {
       width: 3px;
       border-radius: 999px;
-      background: #1ed760;
-      animation: eqBounce 0.9s ease-in-out infinite alternate;
+      background: var(--album-accent);
+      animation: eqBounce 0.85s ease-in-out infinite alternate;
     }
     .eq-bar:nth-child(2) { animation-delay: 0.2s; }
-    .eq-bar:nth-child(3) { animation-delay: 0.45s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.42s; }
     .eq-paused .eq-bar {
       animation-play-state: paused;
       height: 4px !important;
     }
-
     @keyframes eqBounce {
       0% { height: 4px; }
       100% { height: 14px; }
     }
 
-    /* Toast Notification */
     .toast-banner {
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
     }
+
+    /* Custom Scrollbar inside Aa Drawer */
+    .studio-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .studio-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
   </style>
 </head>
-<body class="antialiased selection:bg-white/20">
+<body class="hl-sweep antialiased selection:bg-white/20">
 
-  <!-- 3-Layer Full-Bleed Blurred Album Art Crossfade & Aurora Background -->
+  <!-- 3-Layer Dynamic Full-Bleed Album Artwork Aurora Background -->
   <div class="ambient-stage" aria-hidden="true">
     <div id="ambientBgA" class="ambient-layer"></div>
     <div id="ambientBgB" class="ambient-layer"></div>
@@ -379,17 +601,17 @@
     <div class="ambient-vignette"></div>
   </div>
 
-  <!-- Non-blocking Toast Message Box -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
+  <!-- Non-blocking Toast Message Container -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
 
-  <!-- Main Application Shell -->
-  <div id="appShell" class="relative z-10 flex flex-col h-[100dvh] w-full max-w-full overflow-hidden">
+  <!-- Main Responsive Application Shell -->
+  <div id="appShell">
 
-    <!-- Responsive Mobile-Safe Top HUD Bar (Zero Horizontal Clipping on Narrow Screens) -->
-    <header id="topHudBar" class="w-full max-w-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 px-3 sm:px-8 pb-2 shrink-0 z-30">
-      <!-- Left: Compact Track Status Pill -->
-      <div id="compactTrackPill" class="glass-pill rounded-full px-2.5 sm:px-3 py-1.5 flex items-center gap-2 min-w-0 flex-1 sm:flex-initial sm:max-w-md transition-all duration-300">
-        <div id="eqIndicator" class="flex items-end gap-0.5 h-3.5 px-0.5 eq-paused shrink-0" title="Playback Status">
+    <!-- Top HUD Bar (Safe-Area & Dynamic Island Aware) -->
+    <header id="topHudBar" class="w-full flex items-center justify-between gap-1.5 sm:gap-2 px-3 sm:px-6 pb-2 shrink-0 z-30">
+      <!-- Left: Compact Live Status & Track Pill -->
+      <div class="glass-pill rounded-full px-2.5 sm:px-3 py-1.5 flex items-center gap-2 min-w-0 flex-1 sm:flex-initial sm:max-w-md">
+        <div id="eqIndicator" class="flex items-end gap-0.5 h-3.5 px-0.5 eq-paused shrink-0">
           <span class="eq-bar"></span>
           <span class="eq-bar"></span>
           <span class="eq-bar"></span>
@@ -402,49 +624,61 @@
         <span id="modeBadge" class="hidden text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">LIVE</span>
       </div>
 
-      <!-- Right: Compact Action Pills (Gracefully fits 375px–393px portrait screens) -->
-      <div class="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 max-w-full">
-        <!-- Simulate Song Transition Button (Visible in Demo Mode) -->
+      <!-- Right: Sync Offset + Rotate + Text Studio + Setup Controls -->
+      <div class="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0">
+        <!-- Next Song Demo Trigger -->
         <button
           id="simulateTransitionBtn"
           type="button"
-          class="hidden glass-pill hover:bg-white/15 active:scale-95 text-[11px] sm:text-xs font-semibold text-amber-200 border-amber-400/30 px-2.5 sm:px-3 py-1.5 rounded-full transition flex items-center gap-1 shrink-0"
-          title="Simulate an automatic track change to verify instant lyric switching"
+          class="hidden glass-pill hover:bg-white/15 active:scale-95 text-[11px] sm:text-xs font-semibold text-amber-200 border-amber-400/30 px-2.5 py-1.5 rounded-full transition flex items-center gap-1 shrink-0"
+          title="Switch to next demo song"
         >
-          <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-3.5 h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
           </svg>
-          <span class="hidden md:inline">Simulate Song Transition</span>
-          <span class="md:hidden">Next</span>
+          <span class="hidden sm:inline">Next Song</span>
         </button>
 
         <!-- Manual Lyric Sync Offset Control (-0.25s / +0.25s) -->
-        <div id="syncOffsetControl" class="hidden glass-pill rounded-full px-1.5 sm:px-2 py-1 flex items-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs shrink-0" title="Adjust lyric timing offset if LRC timestamps run early or late">
-          <button id="offsetMinusBtn" type="button" class="px-1.5 py-0.5 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Delay lyrics by 0.25 seconds">-0.25s</button>
-          <button id="offsetResetBtn" type="button" class="px-1 py-0.5 rounded-full hover:bg-white/10 font-mono text-[10px] sm:text-[11px] text-white/90 min-w-[38px] sm:min-w-[44px] text-center" title="Click to reset offset to 0.00s">0.00s</button>
-          <button id="offsetPlusBtn" type="button" class="px-1.5 py-0.5 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Advance lyrics by 0.25 seconds">+0.25s</button>
+        <div id="syncOffsetControl" class="hidden glass-pill rounded-full px-1.5 py-1 flex items-center gap-0.5 text-[11px] shrink-0" title="Fine-tune lyric timing">
+          <button id="offsetMinusBtn" type="button" class="px-1.5 py-0.5 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Delay lyrics by 0.25s">-0.25s</button>
+          <button id="offsetResetBtn" type="button" class="px-1 py-0.5 rounded-full hover:bg-white/10 font-mono text-[10px] text-white/95 min-w-[38px] text-center" title="Reset timing offset">0.00s</button>
+          <button id="offsetPlusBtn" type="button" class="px-1.5 py-0.5 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Advance lyrics by 0.25s">+0.25s</button>
         </div>
 
-        <!-- Setup / Account Button -->
+        <!-- Rotate Orientation Button (Works even with iPhone Portrait Lock enabled!) -->
+        <button
+          id="rotateOrientationBtn"
+          type="button"
+          class="glass-pill hover:bg-white/15 active:scale-95 p-2 rounded-full text-white/90 transition shrink-0"
+          title="Rotate Screen (Portrait / Landscape Widescreen)"
+          aria-label="Rotate Screen"
+        >
+          <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+
+        <!-- Setup / Settings Button -->
         <button
           id="openSetupBtn"
           type="button"
-          class="glass-pill hover:bg-white/15 active:scale-95 text-[11px] sm:text-xs font-semibold text-white/90 px-2.5 sm:px-3 py-1.5 rounded-full transition flex items-center gap-1.5 shrink-0"
-          title="Connection Settings"
+          class="glass-pill hover:bg-white/15 active:scale-95 text-[11px] sm:text-xs font-semibold text-white/90 px-2.5 py-1.5 rounded-full transition flex items-center gap-1.5 shrink-0"
+          title="Spotify Connection Settings"
         >
           <span id="connectionDot" class="w-2 h-2 rounded-full bg-white/40 shrink-0"></span>
           <span id="connectionLabel" class="hidden sm:inline">Setup</span>
         </button>
 
-        <!-- Disconnect / Exit Demo Button (Shown when active) -->
+        <!-- Disconnect Button -->
         <button
           id="disconnectBtn"
           type="button"
           class="hidden glass-pill hover:bg-rose-500/25 border-rose-400/30 active:scale-95 text-[11px] sm:text-xs font-semibold text-rose-200 px-2.5 py-1.5 rounded-full transition shrink-0"
-          title="Disconnect Spotify or exit Demo Mode"
+          title="Disconnect"
           aria-label="Disconnect"
         >
-          <span class="hidden sm:inline">Disconnect</span>
+          <span class="hidden sm:inline">Exit</span>
           <svg class="w-3.5 h-3.5 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
           </svg>
@@ -452,130 +686,219 @@
       </div>
     </header>
 
-    <!-- Primary Karaoke Lyrics Stage (Occupies 85%+ of screen) -->
-    <main id="karaokeStage" class="relative flex-1 min-h-0 w-full flex flex-col items-center justify-center overflow-hidden">
+    <!-- Main Stage Grid: Portrait Single-Column OR Landscape Widescreen Split-Screen -->
+    <div id="mainStageGrid">
 
-      <!-- Subtle Floating "Exit Full View" Pill (Shown in Theater Full View when HUD is visible) -->
-      <button
-        id="exitFullViewPill"
-        type="button"
-        class="hidden fixed top-16 sm:top-20 right-4 sm:right-8 z-40 glass-pill hover:bg-white/20 active:scale-95 px-3.5 py-2 rounded-full text-xs font-semibold text-white/95 flex items-center gap-1.5 shadow-2xl transition-all duration-300"
-      >
-        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
-        </svg>
-        <span>Exit Full View</span>
-      </button>
+      <!-- Landscape Left Panel (35% Width Widescreen Player Card — Automatically shown in Landscape / Rotated View) -->
+      <aside id="landscapeSidebar" class="glass-pill rounded-3xl p-4 gap-3 z-20">
+        <!-- Album Artwork & Track Metadata -->
+        <div class="flex flex-col items-center text-center gap-2.5 min-h-0 flex-1 justify-center">
+          <div class="relative w-28 h-28 lg:w-36 lg:h-36 rounded-2xl overflow-hidden shadow-2xl border border-white/15 shrink-0">
+            <img
+              id="sideAlbumArt"
+              src="https://placehold.co/300x300/181824/ffffff?text=♪"
+              alt="Album Cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/300x300/181824/ffffff?text=♪';"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <div class="w-full min-w-0 px-1">
+            <div id="sideTrackTitle" class="text-sm lg:text-base font-extrabold text-white truncate">No Track Playing</div>
+            <div id="sideTrackArtist" class="text-xs text-white/60 truncate mt-0.5">Waiting for playback...</div>
+          </div>
+        </div>
 
-      <!-- Setup / Onboarding Overlay Card (Shown before connecting or starting Demo) -->
-      <section id="setupOverlay" class="w-full max-w-xl px-4 sm:px-6 z-20 overflow-y-auto max-h-full py-4">
-        <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">
-              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
-              Apple Music Sing Experience
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Live Spotify Karaoke</h1>
-            <p class="text-sm text-white/70 leading-relaxed">
-              Automatically detects song transitions on your Spotify account and immediately switches to 60fps time-synced karaoke lyrics.
-            </p>
+        <!-- Scrubber & Transport Controls -->
+        <div class="space-y-2.5 shrink-0">
+          <div class="flex items-center gap-2 text-[10px] font-mono text-white/65">
+            <span id="sideCurrentTime" class="w-8 text-right tabular-nums">0:00</span>
+            <input
+              id="sideProgressScrubber"
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Seek playback position"
+              class="studio-slider flex-1 h-2"
+            />
+            <span id="sideDurationLabel" class="w-8 tabular-nums">0:00</span>
           </div>
 
-          <!-- Instant Action Buttons -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="flex items-center justify-between gap-1">
+            <!-- Aa Text Studio Trigger -->
             <button
-              id="connectSpotifyBtn"
               type="button"
-              class="w-full py-3.5 px-5 rounded-2xl bg-[#1ED760] hover:bg-[#1fdf64] active:scale-[0.98] text-black font-bold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2.5"
+              data-action="toggle-studio"
+              class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-xs font-extrabold text-white border border-white/15 transition"
+              title="Customize Lyrics Text & Color"
             >
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
-              </svg>
-              Connect Spotify
+              Aa
             </button>
 
-            <button
-              id="tryDemoBtn"
-              type="button"
-              class="w-full py-3.5 px-5 rounded-2xl bg-white/12 hover:bg-white/20 active:scale-[0.98] border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2"
-            >
-              <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-              Try Live Demo
-            </button>
-          </div>
-
-          <!-- Spotify PKCE Configuration Box -->
-          <div class="space-y-4 pt-2 border-t border-white/10">
-            <div>
-              <label for="clientIdInput" class="block text-xs font-semibold uppercase tracking-wider text-white/60 mb-1.5">
-                Spotify Client ID (PKCE Browser-Safe — No Secret Needed)
-              </label>
-              <input
-                id="clientIdInput"
-                type="text"
-                value="3849d33043bb47d898d89d80645c16a9"
-                spellcheck="false"
-                autocomplete="off"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm font-mono text-white focus:outline-none focus:border-emerald-400 transition"
-                placeholder="Enter your Spotify App Client ID"
-              />
+            <!-- Prev / Play-Pause / Next -->
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                data-action="prev-track"
+                class="p-2 rounded-full hover:bg-white/15 active:scale-90 text-white/85 transition"
+                aria-label="Previous Track"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+              </button>
+              <button
+                type="button"
+                data-action="play-pause"
+                class="p-2.5 rounded-full bg-white text-black hover:scale-105 active:scale-95 shadow-lg transition"
+                aria-label="Play or Pause"
+              >
+                <svg class="side-play-icon w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg class="side-pause-icon w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button
+                type="button"
+                data-action="next-track"
+                class="p-2 rounded-full hover:bg-white/15 active:scale-90 text-white/85 transition"
+                aria-label="Next Track"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
             </div>
 
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-semibold uppercase tracking-wider text-white/60">
-                  Detected Redirect URI
-                </label>
-                <button
-                  id="copyRedirectBtn"
-                  type="button"
-                  class="text-xs font-semibold text-emerald-300 hover:text-emerald-200 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/25 transition"
-                >
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                    <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-                  </svg>
-                  <span id="copyRedirectLabel">Copy URI</span>
-                </button>
+            <!-- Full View Toggle -->
+            <button
+              type="button"
+              data-action="toggle-fullview"
+              class="p-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 text-white/90 border border-white/15 transition"
+              title="Toggle Immersive Full View"
+              aria-label="Toggle Immersive Full View"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Primary Karaoke Lyrics Stage -->
+      <main id="karaokeStage" class="relative flex-1 min-h-0 min-w-0 flex flex-col items-center justify-center overflow-hidden">
+
+        <!-- Subtle Floating "Exit Full View" Pill -->
+        <button
+          id="exitFullViewPill"
+          type="button"
+          class="hidden fixed top-16 right-4 sm:right-8 z-40 glass-pill hover:bg-white/20 active:scale-95 px-3.5 py-2 rounded-full text-xs font-semibold text-white/95 flex items-center gap-1.5 shadow-2xl transition-all duration-300"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+          </svg>
+          <span>Exit Full View</span>
+        </button>
+
+        <!-- Setup / Onboarding Card -->
+        <section id="setupOverlay" class="w-full max-w-xl px-4 sm:px-6 z-20 overflow-y-auto max-h-full py-3">
+          <div class="glass-card rounded-3xl p-5 sm:p-8 space-y-5">
+            <div class="space-y-1.5">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-emerald-300">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+                Apple Music Sing Studio
               </div>
-              <div
-                id="redirectUriDisplay"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-xs font-mono text-white/90 break-all select-all"
-              ></div>
-              <p class="mt-2 text-[11px] text-white/55 leading-relaxed">
-                Add this exact Redirect URI in your <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer" class="underline text-white/80 hover:text-white">Spotify Developer Dashboard</a> → App Settings → Redirect URIs. If testing locally, Spotify requires <code class="text-amber-200">http://127.0.0.1:5500/</code> (never <code class="text-rose-300">localhost</code>).
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Live Spotify Karaoke</h1>
+              <p class="text-xs sm:text-sm text-white/70 leading-relaxed">
+                Automatically detects song transitions on Spotify and switches straight to 120Hz synced karaoke lyrics — in portrait or widescreen landscape.
               </p>
             </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                id="connectSpotifyBtn"
+                type="button"
+                class="w-full py-3.5 px-5 rounded-2xl bg-[#1ED760] hover:bg-[#1fdf64] active:scale-[0.98] text-black font-bold text-sm shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2.5"
+              >
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                </svg>
+                Connect Spotify
+              </button>
+
+              <button
+                id="tryDemoBtn"
+                type="button"
+                class="w-full py-3.5 px-5 rounded-2xl bg-white/12 hover:bg-white/20 active:scale-[0.98] border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M8 5v14l11-7z"/>
+                </svg>
+                Try Live Demo
+              </button>
+            </div>
+
+            <!-- Spotify PKCE Configuration Box -->
+            <div class="space-y-3.5 pt-2 border-t border-white/10">
+              <div>
+                <label for="clientIdInput" class="block text-[11px] font-semibold uppercase tracking-wider text-white/60 mb-1">
+                  Spotify Client ID (PKCE Browser-Safe — No Secret Required)
+                </label>
+                <input
+                  id="clientIdInput"
+                  type="text"
+                  value="3849d33043bb47d898d89d80645c16a9"
+                  spellcheck="false"
+                  autocomplete="off"
+                  class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/15 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-emerald-400 transition"
+                />
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-[11px] font-semibold uppercase tracking-wider text-white/60">
+                    Detected Redirect URI
+                  </label>
+                  <button
+                    id="copyRedirectBtn"
+                    type="button"
+                    class="text-xs font-semibold text-emerald-300 hover:text-emerald-200 flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-400/25 transition"
+                  >
+                    <span id="copyRedirectLabel">Copy URI</span>
+                  </button>
+                </div>
+                <div
+                  id="redirectUriDisplay"
+                  class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/15 text-[11px] font-mono text-white/90 break-all select-all"
+                ></div>
+                <p class="mt-1.5 text-[11px] text-white/55 leading-relaxed">
+                  Add this exact URI in your <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener noreferrer" class="underline text-white/80 hover:text-white">Spotify Developer Dashboard</a> → Settings → Redirect URIs.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live Lyrics Viewport -->
+        <div
+          id="lyricsViewport"
+          class="hidden lyrics-scroller px-5 sm:px-12 md:px-20 lg:px-28"
+        >
+          <div id="lyricsContainer" class="max-w-4xl mx-auto py-[42vh]">
+            <!-- Dynamic lyric lines rendered here -->
           </div>
         </div>
-      </section>
 
-      <!-- Live Lyrics Viewport -->
-      <div
-        id="lyricsViewport"
-        class="hidden lyrics-scroller font-preset-md px-5 sm:px-14 md:px-24 lg:px-36"
-      >
-        <div id="lyricsContainer" class="max-w-4xl mx-auto py-[42vh] space-y-5 sm:space-y-7">
-          <!-- Dynamic lyric lines injected here -->
-        </div>
-      </div>
+        <!-- Floating "Return to Live Line" Pill -->
+        <button
+          id="recenterBtn"
+          type="button"
+          class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-30 glass-pill hover:bg-white/20 active:scale-95 px-4 py-2 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl transition"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0l-6-6m6 6l6-6" />
+          </svg>
+          Return to Live Line
+        </button>
+      </main>
+    </div>
 
-      <!-- Floating "Sync to Current Line" Pill (Appears when user manually scrolls) -->
-      <button
-        id="recenterBtn"
-        type="button"
-        class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-30 glass-pill hover:bg-white/20 active:scale-95 px-4 py-2 rounded-full text-xs font-bold text-white flex items-center gap-2 shadow-xl transition"
-      >
-        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m0 0l-6-6m6 6l6-6" />
-        </svg>
-        Sync to Current Line
-      </button>
-    </main>
-
-    <!-- Minimal Floating Bottom Glassmorphic Player Control Bar -->
+    <!-- Portrait Floating Bottom Glass Player Dock -->
     <footer id="playerDock" class="hidden shrink-0 px-3 sm:px-8 pt-1 z-30">
       <div class="max-w-4xl mx-auto glass-pill rounded-3xl px-3.5 sm:px-5 py-2.5 sm:py-3 flex flex-col gap-2">
         <!-- Progress Scrubber Row -->
@@ -588,15 +911,15 @@
             max="1000"
             value="0"
             aria-label="Seek playback position"
-            class="scrubber flex-1 h-2"
+            class="studio-slider flex-1 h-2"
           />
           <span id="durationLabel" class="w-10 tabular-nums">0:00</span>
         </div>
 
-        <!-- Track Info + Transport + Display Toggles Row -->
-        <div class="flex items-center justify-between gap-3">
-          <!-- Left: Tiny Album Art + Song/Artist -->
-          <div class="flex items-center gap-3 min-w-0 flex-1">
+        <!-- Track Info + Transport + Aa Studio & Full View Row -->
+        <div class="flex items-center justify-between gap-2 sm:gap-3">
+          <!-- Left: Album Art + Title/Artist -->
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
             <img
               id="dockAlbumArt"
               src="https://placehold.co/96x96/181824/ffffff?text=♪"
@@ -610,58 +933,49 @@
             </div>
           </div>
 
-          <!-- Center: Previous / Play-Pause / Next -->
-          <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+          <!-- Center: Prev / Play-Pause / Next -->
+          <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
             <button
-              id="prevTrackBtn"
               type="button"
-              class="p-2.5 rounded-full hover:bg-white/15 active:scale-90 text-white/85 hover:text-white transition"
+              data-action="prev-track"
+              class="p-2 rounded-full hover:bg-white/15 active:scale-90 text-white/85 hover:text-white transition"
               title="Previous Track"
               aria-label="Previous Track"
             >
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
-              </svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
             </button>
 
             <button
-              id="playPauseBtn"
               type="button"
-              class="p-3 rounded-full bg-white text-black hover:scale-105 active:scale-95 shadow-lg transition"
+              data-action="play-pause"
+              class="p-2.5 sm:p-3 rounded-full bg-white text-black hover:scale-105 active:scale-95 shadow-lg transition"
               title="Play / Pause"
               aria-label="Play or Pause"
             >
-              <!-- Play Icon -->
-              <svg id="playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-              <!-- Pause Icon -->
-              <svg id="pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-              </svg>
+              <svg class="dock-play-icon w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="dock-pause-icon w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
             </button>
 
             <button
-              id="nextTrackBtn"
               type="button"
-              class="p-2.5 rounded-full hover:bg-white/15 active:scale-90 text-white/85 hover:text-white transition"
+              data-action="next-track"
+              class="p-2 rounded-full hover:bg-white/15 active:scale-90 text-white/85 hover:text-white transition"
               title="Next Track"
               aria-label="Next Track"
             >
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
-              </svg>
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
             </button>
           </div>
 
-          <!-- Right: Font Size Toggle & Fullscreen Toggle -->
-          <div class="flex items-center justify-end gap-1.5 sm:gap-2 flex-1">
+          <!-- Right: "Aa" Text Studio & Immersive Full View -->
+          <div class="flex items-center justify-end gap-1.5 flex-1">
             <button
-              id="fontSizeBtn"
+              id="openStudioBtn"
               type="button"
-              class="px-2.5 py-2 rounded-full hover:bg-white/15 active:scale-95 text-xs font-bold text-white/85 border border-white/10 transition"
-              title="Cycle Lyric Font Size"
-              aria-label="Cycle Lyric Font Size"
+              data-action="toggle-studio"
+              class="px-3 py-2 rounded-full bg-white/12 hover:bg-white/20 active:scale-95 text-xs font-extrabold text-white border border-white/15 transition"
+              title="Typography & Text Customization Studio"
+              aria-label="Customize Lyrics Text"
             >
               Aa
             </button>
@@ -669,15 +983,14 @@
             <button
               id="fullscreenBtn"
               type="button"
+              data-action="toggle-fullview"
               class="p-2.5 rounded-full hover:bg-white/15 active:scale-95 text-white/85 hover:text-white transition"
               title="Toggle Immersive Full View"
               aria-label="Toggle Immersive Full View"
             >
-              <!-- Expand Icon -->
               <svg id="expandFullIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
               </svg>
-              <!-- Compress Icon -->
               <svg id="compressFullIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
               </svg>
@@ -686,18 +999,222 @@
         </div>
       </div>
     </footer>
+
+    <!-- =========================================================================
+         COMPLETE "EVERYTHING ABOUT THE TEXT" TYPOGRAPHY STUDIO DRAWER ("Aa")
+         ========================================================================= -->
+    <aside id="textStudioDrawer" class="glass-card flex flex-col overflow-hidden" aria-label="Text Customization Studio">
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-lg bg-white/15 text-xs font-extrabold text-white">Aa</span>
+          <h2 class="text-sm font-bold text-white">Lyrics Text & Style Studio</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="resetTextStyleBtn" type="button" class="text-[11px] font-semibold text-white/70 hover:text-white px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/15 transition">
+            Reset
+          </button>
+          <button id="closeStudioBtn" type="button" class="p-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white/80 transition" aria-label="Close Text Studio">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Studio Controls -->
+      <div class="studio-scroll overflow-y-auto px-5 py-4 space-y-5 flex-1 text-xs">
+
+        <!-- 1. One-Tap Theme Presets -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-white/55">One-Tap Stage Presets</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-preset="apple" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-white transition">Apple Sing</button>
+            <button type="button" data-preset="classic" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-amber-200 transition">Classic</button>
+            <button type="button" data-preset="neon" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-cyan-200 transition">Neon</button>
+            <button type="button" data-preset="minimal" class="preset-btn py-2 px-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-white/85 transition">Minimal</button>
+          </div>
+        </div>
+
+        <!-- 2. Font Size (18px - 56px + Quick Pills) -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Text Size</span>
+            <span id="fontSizeValueLabel" class="font-mono font-bold text-white">32px</span>
+          </div>
+          <input id="fontSizeSlider" type="range" min="18" max="56" step="1" value="32" class="studio-slider w-full" />
+          <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+            <button type="button" data-quick-size="22" class="py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 font-semibold">S</button>
+            <button type="button" data-quick-size="30" class="py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 font-semibold">M</button>
+            <button type="button" data-quick-size="38" class="py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 font-semibold">L</button>
+            <button type="button" data-quick-size="46" class="py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 font-semibold">XL</button>
+            <button type="button" data-quick-size="54" class="py-1 rounded-lg bg-white/8 hover:bg-white/15 border border-white/10 font-semibold">Stage</button>
+          </div>
+        </div>
+
+        <!-- 3. Active Singing Line Color + Auto Album Accent -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Active Singing Color</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-emerald-300">
+              <input id="autoAlbumColorToggle" type="checkbox" class="rounded accent-emerald-400" />
+              <span>Auto Album Color</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="activeColorPicker" type="color" value="#ffffff" class="w-8 h-8 rounded-full bg-transparent border border-white/25 cursor-pointer shrink-0" title="Pick custom active lyric color" />
+            <button type="button" data-active-color="#ffffff" class="w-7 h-7 rounded-full bg-[#ffffff] border border-white/40 active:scale-90 transition" title="Pure White"></button>
+            <button type="button" data-active-color="#fef3c7" class="w-7 h-7 rounded-full bg-[#fef3c7] border border-white/30 active:scale-90 transition" title="Warm Cream"></button>
+            <button type="button" data-active-color="#1ed760" class="w-7 h-7 rounded-full bg-[#1ed760] border border-white/30 active:scale-90 transition" title="Spotify Green"></button>
+            <button type="button" data-active-color="#38bdf8" class="w-7 h-7 rounded-full bg-[#38bdf8] border border-white/30 active:scale-90 transition" title="Electric Cyan"></button>
+            <button type="button" data-active-color="#fb7185" class="w-7 h-7 rounded-full bg-[#fb7185] border border-white/30 active:scale-90 transition" title="Neon Rose"></button>
+            <button type="button" data-active-color="#facc15" class="w-7 h-7 rounded-full bg-[#facc15] border border-white/30 active:scale-90 transition" title="Solar Gold"></button>
+            <button type="button" data-active-color="#c084fc" class="w-7 h-7 rounded-full bg-[#c084fc] border border-white/30 active:scale-90 transition" title="Lavender Glow"></button>
+          </div>
+        </div>
+
+        <!-- 4. Inactive / Upcoming Lyrics Color & Opacity -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Upcoming Text Color & Opacity</span>
+            <span id="inactiveOpacityLabel" class="font-mono font-bold text-white">42%</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <input id="inactiveColorPicker" type="color" value="#ffffff" class="w-8 h-8 rounded-full bg-transparent border border-white/25 cursor-pointer shrink-0" title="Pick upcoming text color" />
+            <input id="inactiveOpacitySlider" type="range" min="15" max="80" step="1" value="42" class="studio-slider flex-1" />
+          </div>
+        </div>
+
+        <!-- 5. Karaoke Active Highlight Mode -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-white/55">Karaoke Highlight Style</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-hl-mode="sweep" class="hl-mode-btn py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-left transition">Luminous Sweep</button>
+            <button type="button" data-hl-mode="solid" class="hl-mode-btn py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-left transition">Solid Pop</button>
+            <button type="button" data-hl-mode="neon" class="hl-mode-btn py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-left transition">Neon Stage Glow</button>
+            <button type="button" data-hl-mode="pill" class="hl-mode-btn py-2 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold text-left transition">Glass Pill</button>
+          </div>
+        </div>
+
+        <!-- 6. Font Family & Font Weight -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="fontFamilySelect" class="block text-[11px] font-bold uppercase tracking-wider text-white/55">Font Family</label>
+            <select id="fontFamilySelect" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-emerald-400">
+              <option value="sans">System Sans (SF Pro)</option>
+              <option value="rounded">Rounded Display (Nunito)</option>
+              <option value="serif">Editorial Serif (Playfair)</option>
+              <option value="condensed">Stage Condensed (Oswald)</option>
+              <option value="mono">Studio Mono (JetBrains)</option>
+            </select>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="fontWeightSelect" class="block text-[11px] font-bold uppercase tracking-wider text-white/55">Font Weight</label>
+            <select id="fontWeightSelect" class="w-full px-3 py-2 rounded-xl bg-black/50 border border-white/15 text-xs font-semibold text-white focus:outline-none focus:border-emerald-400">
+              <option value="400">Regular (400)</option>
+              <option value="500">Medium (500)</option>
+              <option value="600">Semibold (600)</option>
+              <option value="700">Bold (700)</option>
+              <option value="800" selected>Extra Bold (800)</option>
+              <option value="900">Black (900)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 7. Alignment & Text Case -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-white/55">Alignment</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-align="left" class="align-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 font-semibold">Left</button>
+              <button type="button" data-align="center" class="align-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 font-semibold">Center</button>
+              <button type="button" data-align="right" class="align-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 font-semibold">Right</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-white/55">Text Case</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" data-case="none" class="case-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 font-semibold">Aa</button>
+              <button type="button" data-case="uppercase" class="case-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 font-semibold">AA</button>
+              <button type="button" data-case="capitalize" class="case-btn py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 font-semibold">Title</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Spacing Sliders: Line Height, Letter Spacing, Line Gap -->
+        <div class="space-y-3">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-white/55">Line Height</span>
+              <span id="lineHeightLabel" class="font-mono text-white">1.24</span>
+            </div>
+            <input id="lineHeightSlider" type="range" min="1.08" max="1.70" step="0.02" value="1.24" class="studio-slider w-full" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-white/55">Letter Spacing</span>
+              <span id="letterSpacingLabel" class="font-mono text-white">-0.02em</span>
+            </div>
+            <input id="letterSpacingSlider" type="range" min="-0.04" max="0.12" step="0.01" value="-0.02" class="studio-slider w-full" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-white/55">Paragraph Gap</span>
+              <span id="lineGapLabel" class="font-mono text-white">22px</span>
+            </div>
+            <input id="lineGapSlider" type="range" min="12" max="46" step="2" value="22" class="studio-slider w-full" />
+          </div>
+        </div>
+
+        <!-- 9. Text Effects: Glow Intensity, Outline Stroke, Depth Blur -->
+        <div class="space-y-3 pt-1 border-t border-white/10">
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-white/55">Active Vocal Glow</span>
+              <span id="glowStrengthLabel" class="font-mono text-white">35%</span>
+            </div>
+            <input id="glowStrengthSlider" type="range" min="0" max="100" step="5" value="35" class="studio-slider w-full" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-white/55">Upcoming Depth Blur</span>
+              <span id="depthBlurLabel" class="font-mono text-white">2.2px</span>
+            </div>
+            <input id="depthBlurSlider" type="range" min="0" max="6" step="0.2" value="2.2" class="studio-slider w-full" />
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-white/55">Text Outline Stroke</span>
+            <div class="flex gap-1.5">
+              <button type="button" data-stroke="0px" class="stroke-btn px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-semibold">Off</button>
+              <button type="button" data-stroke="0.8px" class="stroke-btn px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-semibold">Subtle</button>
+              <button type="button" data-stroke="1.6px" class="stroke-btn px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 font-semibold">Bold</button>
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between pt-2 cursor-pointer">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-white/70">Pure Lyrics Widescreen (Hide Left Card in Landscape)</span>
+            <input id="hideLandscapeSidebarToggle" type="checkbox" class="rounded accent-emerald-400 w-4 h-4" />
+          </label>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <script>
     /**
-     * SingLive — Apple Music Style Live Spotify Karaoke
-     * Architecture:
-     * 1. Spotify OAuth 2.0 PKCE Flow (Browser-Safe, automatic refresh token renewal)
-     * 2. 1.5s Spotify Player Polling + 60/120fps requestAnimationFrame Progress Interpolation
-     * 3. Frame-Rate-Independent Spring-Damped Scroll Physics + Real-Time Luminous Vocal Sweep
-     * 4. Hybrid Native Fullscreen + iPhone Safari / Embedded Immersive Theater Full View + Screen Wake Lock
+     * SingLive — Pro Karaoke Studio for Spotify
+     * Features:
+     * - Spotify OAuth 2.0 PKCE Flow + 1.2s Live Polling + Auto Song Transition
+     * - iPhone 17 Pro & Universal Safe-Area Ergonomics (Portrait & Widescreen Split-Screen Landscape)
+     * - Smart Rotation Toggle (Native orientation lock + 90° Software Theater Fallback for iOS Portrait Lock)
+     * - Real-time "Everything About the Text" Customization Studio ("Aa") persisted in localStorage
      */
-
     (function () {
       'use strict';
 
@@ -709,8 +1226,8 @@
       const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
       const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
       const SPOTIFY_SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
-      const POLL_INTERVAL_MS = 1500;
-      const SPRING_STIFFNESS = 9.5; // Exponential spring damping factor
+      const POLL_INTERVAL_MS = 1200;
+      const SPRING_STIFFNESS = 10.5;
 
       const STORAGE = {
         CLIENT_ID: 'singlive_spotify_client_id',
@@ -719,10 +1236,99 @@
         EXPIRES_AT: 'singlive_spotify_expires_at',
         CODE_VERIFIER: 'singlive_spotify_code_verifier',
         OAUTH_STATE: 'singlive_spotify_oauth_state',
+        TEXT_SETTINGS: 'singlive_typography_studio_v2',
+      };
+
+      const FONT_STACKS = {
+        sans: "-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif",
+        rounded: "'Nunito', -apple-system, sans-serif",
+        serif: "'Playfair Display', Georgia, serif",
+        condensed: "'Oswald', Impact, sans-serif",
+        mono: "'JetBrains Mono', monospace",
+      };
+
+      const DEFAULT_TEXT_SETTINGS = {
+        fontKey: 'sans',
+        fontSize: 32,
+        fontWeight: '800',
+        align: 'left',
+        lineHeight: 1.24,
+        letterSpacing: -0.02,
+        lineGap: 22,
+        textCase: 'none',
+        activeColor: '#ffffff',
+        autoAlbumColor: false,
+        inactiveColor: '#ffffff',
+        inactiveOpacity: 42,
+        highlightMode: 'sweep', // 'sweep' | 'solid' | 'neon' | 'pill'
+        glowStrength: 35,
+        depthBlur: 2.2,
+        strokeWidth: '0px',
+        hideLandscapeSidebar: false,
+      };
+
+      const TEXT_PRESETS = {
+        apple: {
+          ...DEFAULT_TEXT_SETTINGS,
+        },
+        classic: {
+          fontKey: 'condensed',
+          fontSize: 36,
+          fontWeight: '700',
+          align: 'center',
+          lineHeight: 1.2,
+          letterSpacing: 0.02,
+          lineGap: 20,
+          textCase: 'uppercase',
+          activeColor: '#facc15',
+          autoAlbumColor: false,
+          inactiveColor: '#e2e8f0',
+          inactiveOpacity: 55,
+          highlightMode: 'sweep',
+          glowStrength: 45,
+          depthBlur: 0,
+          strokeWidth: '1.6px',
+        },
+        neon: {
+          fontKey: 'rounded',
+          fontSize: 34,
+          fontWeight: '900',
+          align: 'center',
+          lineHeight: 1.24,
+          letterSpacing: 0,
+          lineGap: 24,
+          textCase: 'none',
+          activeColor: '#38bdf8',
+          autoAlbumColor: false,
+          inactiveColor: '#c084fc',
+          inactiveOpacity: 45,
+          highlightMode: 'neon',
+          glowStrength: 85,
+          depthBlur: 1.8,
+          strokeWidth: '0px',
+        },
+        minimal: {
+          fontKey: 'serif',
+          fontSize: 28,
+          fontWeight: '600',
+          align: 'left',
+          lineHeight: 1.38,
+          letterSpacing: 0,
+          lineGap: 26,
+          textCase: 'none',
+          activeColor: '#fef3c7',
+          autoAlbumColor: false,
+          inactiveColor: '#ffffff',
+          inactiveOpacity: 32,
+          highlightMode: 'solid',
+          glowStrength: 10,
+          depthBlur: 3.0,
+          strokeWidth: '0px',
+        },
       };
 
       // =========================================================================
-      // DEMO TRACKS (Complete with LRC timestamps & dynamic gradient artwork)
+      // DEMO TRACKS (Complete with LRC timestamps & artwork)
       // =========================================================================
       const DEMO_TRACKS = [
         {
@@ -731,6 +1337,8 @@
           artists: ['Luna & The Synths'],
           album: 'Afterhours Karaoke Vol. 1',
           duration_ms: 48000,
+          accent: '#ff2a85',
+          accent2: '#4f46e5',
           artwork: createGradientDataUri('#ff2a85', '#4f46e5', '#0f172a'),
           lrc: `[00:00.50] ♪ Instrumental intro — get ready to sing ♪
 [00:04.20] City lights are blurring through the midnight rain
@@ -750,6 +1358,8 @@
           artists: ['Solaris Collective'],
           album: 'Daybreak Sessions',
           duration_ms: 46000,
+          accent: '#f59e0b',
+          accent2: '#ec4899',
           artwork: createGradientDataUri('#f59e0b', '#ec4899', '#1e1b4b'),
           lrc: `[00:00.40] ♪ Seamless song transition — lyrics switched automatically! ♪
 [00:03.80] Wake up to the amber glow across the bay
@@ -791,7 +1401,6 @@
         refreshToken: localStorage.getItem(STORAGE.REFRESH_TOKEN) || null,
         expiresAt: Number(localStorage.getItem(STORAGE.EXPIRES_AT) || 0),
 
-        // Playback timing & 60/120fps interpolation
         currentTrack: null,
         isPlaying: false,
         baseProgressMs: 0,
@@ -799,33 +1408,49 @@
         durationMs: 0,
         isScrubbing: false,
 
-        // Lyrics state
-        lyricsType: 'none', // 'synced' | 'plain' | 'instrumental' | 'loading' | 'none'
-        parsedLines: [],    // [{ timeMs: number, text: string }]
+        lyricsType: 'none',
+        parsedLines: [],
         activeLineIndex: -1,
         offsetMs: 0,
         lyricsCache: new Map(),
 
-        // Spring-Damped Physics Scroll State
         currentScrollY: 0,
         targetScrollY: 0,
         lastFramePerfNow: 0,
         userManualScroll: false,
         manualScrollTimer: null,
 
-        // Theater Full View & Wake Lock State
         isFullView: false,
+        isSoftRotated: false,
+        isStudioOpen: false,
         hudIdleTimer: null,
         wakeLockSentinel: null,
+        extractedAccentColor: '#1ed760',
 
-        // UI & Background State
-        fontSizeIndex: 1, // 0: sm, 1: md, 2: lg
+        textSettings: loadSavedTextSettings(),
+
         activeBgSlot: 'A',
         pollTimer: null,
         rafId: null,
         demoTrackIndex: 0,
         lastTrackSwitchToken: 0,
       };
+
+      function loadSavedTextSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE.TEXT_SETTINGS);
+          if (raw) {
+            return { ...DEFAULT_TEXT_SETTINGS, ...JSON.parse(raw) };
+          }
+        } catch (_) {}
+        return { ...DEFAULT_TEXT_SETTINGS };
+      }
+
+      function saveTextSettings() {
+        try {
+          localStorage.setItem(STORAGE.TEXT_SETTINGS, JSON.stringify(state.textSettings));
+        } catch (_) {}
+      }
 
       // =========================================================================
       // DOM REFERENCES
@@ -836,7 +1461,7 @@
         ambientAuroraC: document.getElementById('ambientAuroraC'),
         toastContainer: document.getElementById('toastContainer'),
 
-        // Header
+        // Top HUD
         topHudBar: document.getElementById('topHudBar'),
         eqIndicator: document.getElementById('eqIndicator'),
         headerTrackTitle: document.getElementById('headerTrackTitle'),
@@ -847,10 +1472,19 @@
         offsetMinusBtn: document.getElementById('offsetMinusBtn'),
         offsetResetBtn: document.getElementById('offsetResetBtn'),
         offsetPlusBtn: document.getElementById('offsetPlusBtn'),
+        rotateOrientationBtn: document.getElementById('rotateOrientationBtn'),
         openSetupBtn: document.getElementById('openSetupBtn'),
         connectionDot: document.getElementById('connectionDot'),
         connectionLabel: document.getElementById('connectionLabel'),
         disconnectBtn: document.getElementById('disconnectBtn'),
+
+        // Landscape Left Card
+        sideAlbumArt: document.getElementById('sideAlbumArt'),
+        sideTrackTitle: document.getElementById('sideTrackTitle'),
+        sideTrackArtist: document.getElementById('sideTrackArtist'),
+        sideCurrentTime: document.getElementById('sideCurrentTime'),
+        sideProgressScrubber: document.getElementById('sideProgressScrubber'),
+        sideDurationLabel: document.getElementById('sideDurationLabel'),
 
         // Setup Overlay
         setupOverlay: document.getElementById('setupOverlay'),
@@ -868,7 +1502,7 @@
         recenterBtn: document.getElementById('recenterBtn'),
         exitFullViewPill: document.getElementById('exitFullViewPill'),
 
-        // Player Dock
+        // Portrait Dock
         playerDock: document.getElementById('playerDock'),
         currentTimeLabel: document.getElementById('currentTimeLabel'),
         progressScrubber: document.getElementById('progressScrubber'),
@@ -876,19 +1510,331 @@
         dockAlbumArt: document.getElementById('dockAlbumArt'),
         dockTrackTitle: document.getElementById('dockTrackTitle'),
         dockTrackArtist: document.getElementById('dockTrackArtist'),
-        prevTrackBtn: document.getElementById('prevTrackBtn'),
-        playPauseBtn: document.getElementById('playPauseBtn'),
-        playIcon: document.getElementById('playIcon'),
-        pauseIcon: document.getElementById('pauseIcon'),
-        nextTrackBtn: document.getElementById('nextTrackBtn'),
-        fontSizeBtn: document.getElementById('fontSizeBtn'),
-        fullscreenBtn: document.getElementById('fullscreenBtn'),
         expandFullIcon: document.getElementById('expandFullIcon'),
         compressFullIcon: document.getElementById('compressFullIcon'),
+
+        // Text Studio Drawer
+        textStudioDrawer: document.getElementById('textStudioDrawer'),
+        closeStudioBtn: document.getElementById('closeStudioBtn'),
+        resetTextStyleBtn: document.getElementById('resetTextStyleBtn'),
+        fontSizeSlider: document.getElementById('fontSizeSlider'),
+        fontSizeValueLabel: document.getElementById('fontSizeValueLabel'),
+        autoAlbumColorToggle: document.getElementById('autoAlbumColorToggle'),
+        activeColorPicker: document.getElementById('activeColorPicker'),
+        inactiveColorPicker: document.getElementById('inactiveColorPicker'),
+        inactiveOpacitySlider: document.getElementById('inactiveOpacitySlider'),
+        inactiveOpacityLabel: document.getElementById('inactiveOpacityLabel'),
+        fontFamilySelect: document.getElementById('fontFamilySelect'),
+        fontWeightSelect: document.getElementById('fontWeightSelect'),
+        lineHeightSlider: document.getElementById('lineHeightSlider'),
+        lineHeightLabel: document.getElementById('lineHeightLabel'),
+        letterSpacingSlider: document.getElementById('letterSpacingSlider'),
+        letterSpacingLabel: document.getElementById('letterSpacingLabel'),
+        lineGapSlider: document.getElementById('lineGapSlider'),
+        lineGapLabel: document.getElementById('lineGapLabel'),
+        glowStrengthSlider: document.getElementById('glowStrengthSlider'),
+        glowStrengthLabel: document.getElementById('glowStrengthLabel'),
+        depthBlurSlider: document.getElementById('depthBlurSlider'),
+        depthBlurLabel: document.getElementById('depthBlurLabel'),
+        hideLandscapeSidebarToggle: document.getElementById('hideLandscapeSidebarToggle'),
       };
 
       // =========================================================================
-      // UTILITY FUNCTIONS & 3-LAYER AMBIENT AURORA CROSSFADE
+      // TYPOGRAPHY & TEXT STUDIO ENGINE ("EVERYTHING ABOUT THE TEXT")
+      // =========================================================================
+      function applyTextSettingsToDOM() {
+        const s = state.textSettings;
+        const root = document.documentElement.style;
+
+        root.setProperty('--lyric-font', FONT_STACKS[s.fontKey] || FONT_STACKS.sans);
+        root.setProperty('--lyric-size', `${s.fontSize}px`);
+        root.setProperty('--lyric-weight', String(s.fontWeight));
+        root.setProperty('--lyric-align', s.align);
+        root.setProperty('--lyric-line-height', String(s.lineHeight));
+        root.setProperty('--lyric-letter-spacing', `${s.letterSpacing}em`);
+        root.setProperty('--lyric-gap', `${s.lineGap}px`);
+        root.setProperty('--lyric-case', s.textCase);
+
+        const effectiveActiveColor = s.autoAlbumColor ? state.extractedAccentColor : s.activeColor;
+        root.setProperty('--lyric-active-color', effectiveActiveColor);
+        root.setProperty('--lyric-inactive-color', s.inactiveColor);
+        root.setProperty('--lyric-inactive-opacity', (s.inactiveOpacity / 100).toFixed(2));
+        root.setProperty('--lyric-glow-strength', (s.glowStrength / 100).toFixed(2));
+        root.setProperty('--lyric-blur-max', `${s.depthBlur}px`);
+        root.setProperty('--lyric-stroke-width', s.strokeWidth);
+
+        // Highlight Mode Classes on Body
+        document.body.classList.remove('hl-sweep', 'hl-solid', 'hl-neon', 'hl-pill');
+        document.body.classList.add(`hl-${s.highlightMode}`);
+
+        // Hide landscape sidebar toggle
+        document.body.classList.toggle('hide-landscape-sidebar', Boolean(s.hideLandscapeSidebar));
+
+        // Sync UI inputs in the Aa drawer
+        dom.fontSizeSlider.value = String(s.fontSize);
+        dom.fontSizeValueLabel.textContent = `${s.fontSize}px`;
+        dom.autoAlbumColorToggle.checked = Boolean(s.autoAlbumColor);
+        dom.activeColorPicker.value = effectiveActiveColor;
+        dom.inactiveColorPicker.value = s.inactiveColor;
+        dom.inactiveOpacitySlider.value = String(s.inactiveOpacity);
+        dom.inactiveOpacityLabel.textContent = `${s.inactiveOpacity}%`;
+        dom.fontFamilySelect.value = s.fontKey;
+        dom.fontWeightSelect.value = String(s.fontWeight);
+        dom.lineHeightSlider.value = String(s.lineHeight);
+        dom.lineHeightLabel.textContent = Number(s.lineHeight).toFixed(2);
+        dom.letterSpacingSlider.value = String(s.letterSpacing);
+        dom.letterSpacingLabel.textContent = `${Number(s.letterSpacing).toFixed(2)}em`;
+        dom.lineGapSlider.value = String(s.lineGap);
+        dom.lineGapLabel.textContent = `${s.lineGap}px`;
+        dom.glowStrengthSlider.value = String(s.glowStrength);
+        dom.glowStrengthLabel.textContent = `${s.glowStrength}%`;
+        dom.depthBlurSlider.value = String(s.depthBlur);
+        dom.depthBlurLabel.textContent = `${Number(s.depthBlur).toFixed(1)}px`;
+        dom.hideLandscapeSidebarToggle.checked = Boolean(s.hideLandscapeSidebar);
+
+        // Highlight active pill buttons inside Aa drawer
+        document.querySelectorAll('.hl-mode-btn').forEach((btn) => {
+          const active = btn.dataset.hlMode === s.highlightMode;
+          btn.classList.toggle('bg-white/25', active);
+          btn.classList.toggle('border-emerald-400', active);
+        });
+        document.querySelectorAll('.align-btn').forEach((btn) => {
+          const active = btn.dataset.align === s.align;
+          btn.classList.toggle('bg-white/25', active);
+          btn.classList.toggle('border-emerald-400', active);
+        });
+        document.querySelectorAll('.case-btn').forEach((btn) => {
+          const active = btn.dataset.case === s.textCase;
+          btn.classList.toggle('bg-white/25', active);
+          btn.classList.toggle('border-emerald-400', active);
+        });
+        document.querySelectorAll('.stroke-btn').forEach((btn) => {
+          const active = btn.dataset.stroke === s.strokeWidth;
+          btn.classList.toggle('bg-white/25', active);
+          btn.classList.toggle('border-emerald-400', active);
+        });
+
+        saveTextSettings();
+
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          computeTargetScrollForLine(state.activeLineIndex);
+        }
+      }
+
+      function toggleTextStudio(forceState) {
+        const next = typeof forceState === 'boolean' ? forceState : !state.isStudioOpen;
+        state.isStudioOpen = next;
+        dom.textStudioDrawer.classList.toggle('open', next);
+
+        // Shift optical focal point upward in portrait so the active line stays visible above the drawer
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          computeTargetScrollForLine(state.activeLineIndex);
+        }
+      }
+
+      // Extract vibrant color from album cover via offscreen canvas
+      function extractDominantColorFromArtwork(imageUrl, fallbackHex = '#1ed760') {
+        if (!imageUrl) return;
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 24;
+            canvas.height = 24;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, 24, 24);
+            const data = ctx.getImageData(0, 0, 24, 24).data;
+
+            let bestR = 30, bestG = 215, bestB = 96, bestScore = -1;
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i], g = data[i + 1], b = data[i + 2];
+              const max = Math.max(r, g, b);
+              const min = Math.min(r, g, b);
+              const sat = max === 0 ? 0 : (max - min) / max;
+              const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+              // Prefer vibrant mid-bright colors
+              const score = sat * 2.2 + (lum > 0.25 && lum < 0.85 ? 0.6 : 0);
+              if (score > bestScore) {
+                bestScore = score;
+                bestR = r;
+                bestG = g;
+                bestB = b;
+              }
+            }
+            // Boost brightness slightly for legibility on dark background
+            const boost = 1.18;
+            const hr = Math.min(255, Math.round(bestR * boost)).toString(16).padStart(2, '0');
+            const hg = Math.min(255, Math.round(bestG * boost)).toString(16).padStart(2, '0');
+            const hb = Math.min(255, Math.round(bestB * boost)).toString(16).padStart(2, '0');
+            const hex = `#${hr}${hg}${hb}`;
+
+            state.extractedAccentColor = hex;
+            document.documentElement.style.setProperty('--album-accent', hex);
+            if (state.textSettings.autoAlbumColor) {
+              applyTextSettingsToDOM();
+            }
+          } catch (_) {
+            state.extractedAccentColor = fallbackHex;
+            document.documentElement.style.setProperty('--album-accent', fallbackHex);
+          }
+        };
+        img.onerror = () => {
+          state.extractedAccentColor = fallbackHex;
+          document.documentElement.style.setProperty('--album-accent', fallbackHex);
+        };
+        img.src = imageUrl;
+      }
+
+      // =========================================================================
+      // ROTATION ENGINE (NATIVE ORIENTATION + 90° SOFTWARE ROTATION FALLBACK)
+      // =========================================================================
+      async function handleRotateButtonClick() {
+        // 1. Try native Screen Orientation API if unlocked & supported
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            const isCurrentlyLandscape = window.innerWidth > window.innerHeight;
+            await screen.orientation.lock(isCurrentlyLandscape ? 'portrait' : 'landscape');
+            return;
+          }
+        } catch (_) {
+          // Expected on iPhone Safari or when iOS Portrait Orientation Lock is enabled
+        }
+
+        // 2. Seamless Software 90° Widescreen Theater Rotation Fallback
+        state.isSoftRotated = !state.isSoftRotated;
+        document.body.classList.toggle('soft-rotated', state.isSoftRotated);
+        showToast(
+          state.isSoftRotated ? 'Rotated to Widescreen Theater View' : 'Returned to Standard View',
+          'info'
+        );
+
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          setTimeout(() => computeTargetScrollForLine(state.activeLineIndex), 60);
+        }
+      }
+
+      // Reset software 90° rotation if user physically rotates their iPhone
+      window.addEventListener('orientationchange', () => {
+        if (state.isSoftRotated) {
+          state.isSoftRotated = false;
+          document.body.classList.remove('soft-rotated');
+        }
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          setTimeout(() => computeTargetScrollForLine(state.activeLineIndex), 120);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          computeTargetScrollForLine(state.activeLineIndex);
+        }
+      });
+
+      // =========================================================================
+      // SCREEN WAKE LOCK & IMMERSIVE THEATER FULL VIEW
+      // =========================================================================
+      async function requestScreenWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        if (state.wakeLockSentinel && !state.wakeLockSentinel.released) return;
+        try {
+          state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+          state.wakeLockSentinel.addEventListener('release', () => {
+            state.wakeLockSentinel = null;
+          });
+        } catch (_) {}
+      }
+
+      async function releaseScreenWakeLock() {
+        if (state.wakeLockSentinel) {
+          try { await state.wakeLockSentinel.release(); } catch (_) {}
+          state.wakeLockSentinel = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && (state.isPlaying || state.isFullView)) {
+          requestScreenWakeLock();
+        }
+      });
+
+      function isIosDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+
+      function showTheaterHudTemporarily() {
+        if (!state.isFullView) return;
+        document.body.classList.remove('hud-hidden');
+        dom.exitFullViewPill.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+
+        if (state.hudIdleTimer) clearTimeout(state.hudIdleTimer);
+        state.hudIdleTimer = setTimeout(() => {
+          if (state.isFullView && !state.isStudioOpen) {
+            document.body.classList.add('hud-hidden');
+            dom.exitFullViewPill.classList.add('opacity-0', 'pointer-events-none');
+          }
+        }, 2500);
+      }
+
+      async function enterFullView() {
+        state.isFullView = true;
+        document.body.classList.add('theater-mode');
+        dom.expandFullIcon.classList.add('hidden');
+        dom.compressFullIcon.classList.remove('hidden');
+        dom.exitFullViewPill.classList.remove('hidden');
+
+        const docEl = document.documentElement;
+        const canNativeFullscreen =
+          !isIosDevice() &&
+          (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+          !document.fullscreenElement &&
+          !document.webkitFullscreenElement;
+
+        if (canNativeFullscreen) {
+          try {
+            if (docEl.requestFullscreen) await docEl.requestFullscreen();
+            else if (docEl.webkitRequestFullscreen) await docEl.webkitRequestFullscreen();
+          } catch (_) {}
+        }
+
+        requestScreenWakeLock();
+        showTheaterHudTemporarily();
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          computeTargetScrollForLine(state.activeLineIndex);
+        }
+      }
+
+      async function exitFullView() {
+        state.isFullView = false;
+        if (state.hudIdleTimer) {
+          clearTimeout(state.hudIdleTimer);
+          state.hudIdleTimer = null;
+        }
+        document.body.classList.remove('theater-mode', 'hud-hidden');
+        dom.expandFullIcon.classList.remove('hidden');
+        dom.compressFullIcon.classList.add('hidden');
+        dom.exitFullViewPill.classList.add('hidden');
+        dom.exitFullViewPill.classList.remove('opacity-0', 'pointer-events-none');
+
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitFullscreenElement && document.webkitExitFullscreen) await document.webkitExitFullscreen();
+        } catch (_) {}
+
+        if (!state.isPlaying) releaseScreenWakeLock();
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          computeTargetScrollForLine(state.activeLineIndex);
+        }
+      }
+
+      function toggleFullView() {
+        if (state.isFullView) exitFullView();
+        else enterFullView();
+      }
+
+      // =========================================================================
+      // UTILITIES & AMBIENT CROSSFADE
       // =========================================================================
       function getRedirectUri() {
         return window.location.origin + window.location.pathname;
@@ -910,18 +1856,15 @@
           error: 'bg-rose-500/25 border-rose-400/40 text-rose-100',
         };
         const el = document.createElement('div');
-        el.className = `toast-banner glass-pill px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-medium shadow-xl border ${colors[type] || colors.info} opacity-0 -translate-y-2`;
+        el.className = `toast-banner glass-pill px-4 py-2 rounded-2xl text-xs font-semibold shadow-xl border ${colors[type] || colors.info} opacity-0 -translate-y-2`;
         el.textContent = message;
         dom.toastContainer.appendChild(el);
 
-        requestAnimationFrame(() => {
-          el.classList.remove('opacity-0', '-translate-y-2');
-        });
-
+        requestAnimationFrame(() => el.classList.remove('opacity-0', '-translate-y-2'));
         setTimeout(() => {
           el.classList.add('opacity-0', '-translate-y-2');
           setTimeout(() => el.remove(), 350);
-        }, 3200);
+        }, 2800);
       }
 
       function crossfadeAmbientBackground(imageUrl) {
@@ -932,143 +1875,11 @@
         incoming.style.backgroundImage = `url("${imageUrl}")`;
         incoming.classList.add('visible');
         outgoing.classList.remove('visible');
-
-        // Third dynamic aurora layer
-        dom.ambientAuroraC.style.backgroundImage = `url("${imageUrl}")`;
-        dom.ambientAuroraC.classList.add('visible');
-
         state.activeBgSlot = state.activeBgSlot === 'A' ? 'B' : 'A';
       }
 
       // =========================================================================
-      // SCREEN WAKE LOCK API (KEEPS SCREEN AWAKE DURING KARAOKE & FULL VIEW)
-      // =========================================================================
-      async function requestScreenWakeLock() {
-        if (!('wakeLock' in navigator)) return;
-        if (state.wakeLockSentinel && !state.wakeLockSentinel.released) return;
-        try {
-          state.wakeLockSentinel = await navigator.wakeLock.request('screen');
-          state.wakeLockSentinel.addEventListener('release', () => {
-            state.wakeLockSentinel = null;
-          });
-        } catch (err) {
-          // Silently ignore if low battery or OS denies wake lock
-        }
-      }
-
-      async function releaseScreenWakeLock() {
-        if (state.wakeLockSentinel) {
-          try {
-            await state.wakeLockSentinel.release();
-          } catch (_) {}
-          state.wakeLockSentinel = null;
-        }
-      }
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && (state.isPlaying || state.isFullView)) {
-          requestScreenWakeLock();
-        }
-      });
-
-      // =========================================================================
-      // HYBRID NATIVE FULLSCREEN + IPHONE SAFARI / EMBEDDED THEATER FULL VIEW
-      // =========================================================================
-      function isIosDevice() {
-        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      }
-
-      function showTheaterHudTemporarily() {
-        if (!state.isFullView) return;
-        document.body.classList.remove('hud-hidden');
-        dom.exitFullViewPill.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
-
-        if (state.hudIdleTimer) clearTimeout(state.hudIdleTimer);
-        state.hudIdleTimer = setTimeout(() => {
-          if (state.isFullView) {
-            document.body.classList.add('hud-hidden');
-            dom.exitFullViewPill.classList.add('opacity-0', 'pointer-events-none');
-          }
-        }, 2500);
-      }
-
-      async function enterFullView() {
-        state.isFullView = true;
-        document.body.classList.add('theater-mode');
-        dom.expandFullIcon.classList.add('hidden');
-        dom.compressFullIcon.classList.remove('hidden');
-        dom.exitFullViewPill.classList.remove('hidden');
-
-        // Attempt native fullscreen only when supported (never on iOS Safari where Apple restricts it)
-        const docEl = document.documentElement;
-        const canNativeFullscreen =
-          !isIosDevice() &&
-          (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
-          !document.fullscreenElement &&
-          !document.webkitFullscreenElement;
-
-        if (canNativeFullscreen) {
-          try {
-            if (docEl.requestFullscreen) {
-              await docEl.requestFullscreen();
-            } else if (docEl.webkitRequestFullscreen) {
-              await docEl.webkitRequestFullscreen();
-            }
-          } catch (_) {
-            // Silently continue in seamless Immersive Theater Full View without any error toast
-          }
-        }
-
-        requestScreenWakeLock();
-        showTheaterHudTemporarily();
-
-        // Recenter active lyric smoothly for expanded viewport
-        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
-          computeTargetScrollForLine(state.activeLineIndex);
-        }
-      }
-
-      async function exitFullView() {
-        state.isFullView = false;
-        if (state.hudIdleTimer) {
-          clearTimeout(state.hudIdleTimer);
-          state.hudIdleTimer = null;
-        }
-
-        document.body.classList.remove('theater-mode', 'hud-hidden');
-        dom.expandFullIcon.classList.remove('hidden');
-        dom.compressFullIcon.classList.add('hidden');
-        dom.exitFullViewPill.classList.add('hidden');
-        dom.exitFullViewPill.classList.remove('opacity-0', 'pointer-events-none');
-
-        try {
-          if (document.fullscreenElement && document.exitFullscreen) {
-            await document.exitFullscreen();
-          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
-            await document.webkitExitFullscreen();
-          }
-        } catch (_) {}
-
-        if (!state.isPlaying) {
-          releaseScreenWakeLock();
-        }
-
-        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
-          computeTargetScrollForLine(state.activeLineIndex);
-        }
-      }
-
-      function toggleFullView() {
-        if (state.isFullView) {
-          exitFullView();
-        } else {
-          enterFullView();
-        }
-      }
-
-      // =========================================================================
-      // SPOTIFY OAUTH 2.0 PKCE IMPLEMENTATION
+      // SPOTIFY OAUTH 2.0 PKCE FLOW
       // =========================================================================
       function generateRandomString(length) {
         const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
@@ -1077,21 +1888,15 @@
       }
 
       async function sha256(plain) {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(plain);
+        const data = new TextEncoder().encode(plain);
         return window.crypto.subtle.digest('SHA-256', data);
       }
 
       function base64UrlEncode(buffer) {
         const bytes = new Uint8Array(buffer);
         let binary = '';
-        for (let i = 0; i < bytes.byteLength; i++) {
-          binary += String.fromCharCode(bytes[i]);
-        }
-        return btoa(binary)
-          .replace(/\+/g, '-')
-          .replace(/\//g, '_')
-          .replace(/=+$/, '');
+        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
       }
 
       async function initiateSpotifyLogin() {
@@ -1100,14 +1905,12 @@
           showToast('Please enter a valid Spotify Client ID first.', 'error');
           return;
         }
-
         state.clientId = clientId;
         localStorage.setItem(STORAGE.CLIENT_ID, clientId);
 
         try {
           const codeVerifier = generateRandomString(64);
-          const hashed = await sha256(codeVerifier);
-          const codeChallenge = base64UrlEncode(hashed);
+          const codeChallenge = base64UrlEncode(await sha256(codeVerifier));
           const oauthState = generateRandomString(16);
 
           localStorage.setItem(STORAGE.CODE_VERIFIER, codeVerifier);
@@ -1125,8 +1928,7 @@
 
           window.location.href = `${SPOTIFY_AUTH_URL}?${params.toString()}`;
         } catch (err) {
-          console.error('PKCE generation failed:', err);
-          showToast('Unable to initialize Spotify login. Ensure Web Crypto is available.', 'error');
+          showToast('Unable to start Spotify login. Check browser crypto support.', 'error');
         }
       }
 
@@ -1138,19 +1940,17 @@
 
         if (error) {
           window.history.replaceState({}, document.title, getRedirectUri());
-          showToast(`Spotify authorization cancelled: ${error}`, 'error');
+          showToast(`Spotify login cancelled: ${error}`, 'error');
           return false;
         }
-
         if (!code) return false;
 
         const savedState = localStorage.getItem(STORAGE.OAUTH_STATE);
         const codeVerifier = localStorage.getItem(STORAGE.CODE_VERIFIER);
-
         window.history.replaceState({}, document.title, getRedirectUri());
 
         if (!codeVerifier || (savedState && returnedState !== savedState)) {
-          showToast('OAuth state mismatch. Please click Connect Spotify again.', 'error');
+          showToast('OAuth session mismatch. Please tap Connect Spotify again.', 'error');
           return false;
         }
 
@@ -1158,7 +1958,7 @@
           const body = new URLSearchParams({
             client_id: state.clientId,
             grant_type: 'authorization_code',
-            code: code,
+            code,
             redirect_uri: getRedirectUri(),
             code_verifier: codeVerifier,
           });
@@ -1170,18 +1970,15 @@
           });
 
           const data = await response.json();
-          if (!response.ok) {
-            throw new Error(data.error_description || data.error || 'Token exchange failed');
-          }
+          if (!response.ok) throw new Error(data.error_description || data.error || 'Token exchange failed');
 
           saveTokens(data);
           localStorage.removeItem(STORAGE.CODE_VERIFIER);
           localStorage.removeItem(STORAGE.OAUTH_STATE);
-          showToast('Connected to Spotify! Listening for playback...', 'success');
+          showToast('Connected to Spotify! Syncing live lyrics...', 'success');
           return true;
         } catch (err) {
-          console.error('OAuth callback token error:', err);
-          showToast(`Spotify connection failed: ${err.message}`, 'error');
+          showToast(`Spotify connection error: ${err.message}`, 'error');
           return false;
         }
       }
@@ -1194,42 +1991,33 @@
         }
         const expiresInSec = Number(tokenData.expires_in || 3600);
         state.expiresAt = Date.now() + (expiresInSec - 60) * 1000;
-
         localStorage.setItem(STORAGE.ACCESS_TOKEN, state.accessToken);
         localStorage.setItem(STORAGE.EXPIRES_AT, String(state.expiresAt));
       }
 
       async function ensureValidAccessToken() {
         if (!state.accessToken) return null;
-        if (Date.now() < state.expiresAt) {
-          return state.accessToken;
-        }
+        if (Date.now() < state.expiresAt) return state.accessToken;
         if (!state.refreshToken) {
           disconnectSession(false);
           return null;
         }
-
         try {
           const body = new URLSearchParams({
             grant_type: 'refresh_token',
             refresh_token: state.refreshToken,
             client_id: state.clientId,
           });
-
           const res = await fetch(SPOTIFY_TOKEN_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: body.toString(),
           });
-
           const data = await res.json();
-          if (!res.ok) {
-            throw new Error(data.error_description || 'Refresh token invalid');
-          }
+          if (!res.ok) throw new Error('Refresh invalid');
           saveTokens(data);
           return state.accessToken;
-        } catch (err) {
-          console.error('Token refresh failed:', err);
+        } catch (_) {
           showToast('Spotify session expired. Please reconnect.', 'warn');
           disconnectSession(false);
           return null;
@@ -1242,10 +2030,7 @@
 
         const res = await fetch(`${SPOTIFY_API_BASE}${endpoint}`, {
           ...options,
-          headers: {
-            Authorization: `Bearer ${token}`,
-            ...(options.headers || {}),
-          },
+          headers: { Authorization: `Bearer ${token}`, ...(options.headers || {}) },
         });
 
         if (res.status === 401) {
@@ -1254,17 +2039,14 @@
           if (!refreshed) return null;
           return fetch(`${SPOTIFY_API_BASE}${endpoint}`, {
             ...options,
-            headers: {
-              Authorization: `Bearer ${refreshed}`,
-              ...(options.headers || {}),
-            },
+            headers: { Authorization: `Bearer ${refreshed}`, ...(options.headers || {}) },
           });
         }
         return res;
       }
 
       // =========================================================================
-      // LRC PARSER & LRCLIB LYRICS ENGINE
+      // LRC PARSER & LRCLIB LYRICS FETCHING
       // =========================================================================
       function parseLrc(lrcText) {
         if (!lrcText || typeof lrcText !== 'string') return [];
@@ -1279,39 +2061,31 @@
           while ((match = timeRegex.exec(rawLine)) !== null) {
             const minutes = parseInt(match[1], 10);
             const seconds = parseInt(match[2], 10);
-            const fractionStr = match[3] || '0';
-            const ms = fractionStr.length === 1
-              ? parseInt(fractionStr, 10) * 100
-              : fractionStr.length === 2
-              ? parseInt(fractionStr, 10) * 10
-              : parseInt(fractionStr.slice(0, 3), 10);
-            timestamps.push(minutes * 60 * 1000 + seconds * 1000 + ms);
+            const frac = match[3] || '0';
+            const ms = frac.length === 1
+              ? parseInt(frac, 10) * 100
+              : frac.length === 2
+              ? parseInt(frac, 10) * 10
+              : parseInt(frac.slice(0, 3), 10);
+            timestamps.push(minutes * 60000 + seconds * 1000 + ms);
           }
-
           const cleanText = rawLine.replace(timeRegex, '').trim();
           if (timestamps.length > 0) {
             for (const timeMs of timestamps) {
-              result.push({
-                timeMs,
-                text: cleanText || '♪',
-              });
+              result.push({ timeMs, text: cleanText || '♪' });
             }
           }
         }
-
         result.sort((a, b) => a.timeMs - b.timeMs);
         return result;
       }
 
       async function fetchLyricsForTrack(track) {
         const cacheKey = `${track.id}`;
-        if (state.lyricsCache.has(cacheKey)) {
-          return state.lyricsCache.get(cacheKey);
-        }
+        if (state.lyricsCache.has(cacheKey)) return state.lyricsCache.get(cacheKey);
 
         if (track.demoLrc) {
-          const parsed = parseLrc(track.demoLrc);
-          const payload = { type: 'synced', lines: parsed };
+          const payload = { type: 'synced', lines: parseLrc(track.demoLrc) };
           state.lyricsCache.set(cacheKey, payload);
           return payload;
         }
@@ -1319,7 +2093,6 @@
         const primaryArtist = track.artists[0] || '';
         const durationSec = Math.round((track.duration_ms || 0) / 1000);
 
-        // 1. Primary Exact Lookup: /api/get
         try {
           const getParams = new URLSearchParams({
             artist_name: primaryArtist,
@@ -1327,7 +2100,6 @@
             album_name: track.album || '',
             duration: String(durationSec),
           });
-
           const getRes = await fetch(`https://lrclib.net/api/get?${getParams.toString()}`);
           if (getRes.ok) {
             const data = await getRes.json();
@@ -1342,27 +2114,19 @@
               return payload;
             }
             if (data.plainLyrics) {
-              const plainLines = data.plainLyrics
-                .split(/\r?\n/)
-                .map((line) => line.trim())
-                .filter(Boolean)
-                .map((text) => ({ timeMs: null, text }));
+              const plainLines = data.plainLyrics.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((text) => ({ timeMs: null, text }));
               const payload = { type: 'plain', lines: plainLines };
               state.lyricsCache.set(cacheKey, payload);
               return payload;
             }
           }
-        } catch (err) {
-          console.warn('LRCLIB /api/get error, falling back to /api/search:', err);
-        }
+        } catch (_) {}
 
-        // 2. Automatic Fallback: /api/search
         try {
           const searchParams = new URLSearchParams({
             track_name: track.name,
             artist_name: primaryArtist,
           });
-
           const searchRes = await fetch(`https://lrclib.net/api/search?${searchParams.toString()}`);
           if (searchRes.ok) {
             const results = await searchRes.json();
@@ -1373,30 +2137,22 @@
                 state.lyricsCache.set(cacheKey, payload);
                 return payload;
               }
-
               const instrumentalHit = results.find((item) => item && item.instrumental);
               if (instrumentalHit) {
                 const payload = { type: 'instrumental', lines: [] };
                 state.lyricsCache.set(cacheKey, payload);
                 return payload;
               }
-
               const plainHit = results.find((item) => item && item.plainLyrics);
               if (plainHit) {
-                const plainLines = plainHit.plainLyrics
-                  .split(/\r?\n/)
-                  .map((line) => line.trim())
-                  .filter(Boolean)
-                  .map((text) => ({ timeMs: null, text }));
+                const plainLines = plainHit.plainLyrics.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((text) => ({ timeMs: null, text }));
                 const payload = { type: 'plain', lines: plainLines };
                 state.lyricsCache.set(cacheKey, payload);
                 return payload;
               }
             }
           }
-        } catch (err) {
-          console.error('LRCLIB /api/search fallback failed:', err);
-        }
+        } catch (_) {}
 
         const unavailable = { type: 'none', lines: [] };
         state.lyricsCache.set(cacheKey, unavailable);
@@ -1404,8 +2160,14 @@
       }
 
       // =========================================================================
-      // LYRICS RENDERING, SPRING PHYSICS SCROLL & REAL-TIME VOCAL SWEEP
+      // LYRICS STAGE RENDERING & 120HZ/60FPS SPRING SCROLL PHYSICS
       // =========================================================================
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str || '';
+        return div.innerHTML;
+      }
+
       function renderLyricsStage(lyricsPayload, track) {
         state.lyricsType = lyricsPayload.type;
         state.parsedLines = lyricsPayload.lines || [];
@@ -1427,7 +2189,6 @@
               <div class="h-9 w-3/4 rounded-2xl bg-white/15"></div>
               <div class="h-9 w-2/3 rounded-2xl bg-white/10"></div>
               <div class="h-9 w-4/5 rounded-2xl bg-white/10"></div>
-              <div class="h-9 w-1/2 rounded-2xl bg-white/5"></div>
             </div>
           `;
           return;
@@ -1439,12 +2200,8 @@
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/80">
                 <span>♪</span> Instrumental Track
               </div>
-              <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white/90">
-                Enjoy the music
-              </h2>
-              <p class="text-sm sm:text-base text-white/55">
-                No vocal lyrics detected for <span class="text-white/80 font-medium">${escapeHtml(track.name)}</span>. Stage stays ready for the next song!
-              </p>
+              <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white/90">Enjoy the music</h2>
+              <p class="text-sm text-white/55">Stage stays live and will switch automatically on the next track.</p>
             </div>
           `;
           return;
@@ -1456,57 +2213,41 @@
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/75">
                 Lyrics Unavailable
               </div>
-              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white/85">
-                No synced lyrics found for this track
-              </h2>
-              <p class="text-sm sm:text-base text-white/55 max-w-lg">
-                Keep listening — as soon as Spotify transitions to the next song, karaoke lyrics will load automatically.
-              </p>
+              <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white/85">No synced lyrics found for this song</h2>
+              <p class="text-sm text-white/55 max-w-lg">Keep listening — as soon as Spotify transitions to the next track, karaoke lyrics will load automatically.</p>
             </div>
           `;
           return;
         }
 
-        // Render Synced or Plain Lines with Staggered Upward Cascade Entrance
         const fragment = document.createDocumentFragment();
         state.parsedLines.forEach((line, idx) => {
           const p = document.createElement('p');
           p.dataset.index = String(idx);
           p.textContent = line.text;
-
-          // Stagger initial visible lines smoothly
-          if (idx < 14) {
-            p.style.animationDelay = `${idx * 38}ms`;
-          }
+          if (idx < 14) p.style.animationDelay = `${idx * 35}ms`;
 
           if (lyricsPayload.type === 'synced') {
-            p.className = 'lyric-line dist-far lyric-cascade-enter font-extrabold tracking-tight px-3 py-2';
+            p.className = 'lyric-line dist-far lyric-cascade-enter px-3 py-1.5';
             p.title = `Jump to ${formatTime(line.timeMs)}`;
             p.addEventListener('click', (e) => {
               e.stopPropagation();
               handleLyricLineClick(idx);
             });
           } else {
-            p.className = 'lyric-line plain lyric-cascade-enter font-bold tracking-tight px-3 py-1.5';
+            p.className = 'lyric-line plain lyric-cascade-enter px-3 py-1.5';
           }
-
           fragment.appendChild(p);
         });
 
         const credit = document.createElement('div');
-        credit.className = 'pt-10 pb-4 px-3 text-xs font-medium text-white/35';
+        credit.className = 'pt-8 pb-4 px-3 text-xs font-medium text-white/35';
         credit.textContent = lyricsPayload.type === 'synced'
           ? 'Synced Karaoke Lyrics • Tap any line to jump'
           : 'Plain Lyrics (Timestamps unavailable for this track)';
         fragment.appendChild(credit);
 
         dom.lyricsContainer.appendChild(fragment);
-      }
-
-      function escapeHtml(str) {
-        const div = document.createElement('div');
-        div.textContent = str || '';
-        return div.innerHTML;
       }
 
       function computeTargetScrollForLine(index) {
@@ -1516,8 +2257,12 @@
         const viewportHeight = dom.lyricsViewport.clientHeight;
         const targetTop = targetEl.offsetTop;
         const targetHeight = targetEl.offsetHeight;
-        // Optical focal point: 38% from top (Apple Music Sing standard)
-        const desiredScrollTop = targetTop - viewportHeight * 0.38 + targetHeight / 2;
+
+        // If the Aa bottom sheet is open in portrait, lift the focal point to 24% from top so the singing line stays clearly visible
+        const isLandscape = (window.innerWidth > window.innerHeight && window.innerHeight <= 620) || state.isSoftRotated;
+        const focalRatio = state.isStudioOpen && !isLandscape ? 0.24 : 0.38;
+
+        const desiredScrollTop = targetTop - viewportHeight * focalRatio + targetHeight / 2;
         state.targetScrollY = Math.max(0, desiredScrollTop);
       }
 
@@ -1540,8 +2285,6 @@
         }
 
         const children = dom.lyricsContainer.children;
-
-        // Update progressive distance classes when active line changes
         if (foundIndex !== state.activeLineIndex) {
           state.activeLineIndex = foundIndex;
 
@@ -1551,7 +2294,6 @@
             el.classList.remove('dist-0', 'dist-1', 'dist-2', 'dist-far', 'past-line');
 
             if (foundIndex === -1) {
-              // Before first lyric line starts
               if (i === 0) el.classList.add('dist-1');
               else if (i === 1) el.classList.add('dist-2');
               else el.classList.add('dist-far');
@@ -1572,23 +2314,21 @@
           }
         }
 
-        // Update real-time luminous karaoke sweep (--line-progress) at 60/120fps
+        // Update real-time vocal fill (--line-progress)
         if (foundIndex >= 0 && children[foundIndex]) {
           const lineStartMs = lines[foundIndex].timeMs;
-          const nextStartMs =
-            foundIndex + 1 < lines.length
-              ? lines[foundIndex + 1].timeMs
-              : Math.max(lineStartMs + 3500, state.durationMs || lineStartMs + 3500);
+          const nextStartMs = foundIndex + 1 < lines.length
+            ? lines[foundIndex + 1].timeMs
+            : Math.max(lineStartMs + 3500, state.durationMs || lineStartMs + 3500);
           const spanMs = Math.max(250, nextStartMs - lineStartMs);
           const ratio = Math.min(1, Math.max(0, (effectiveProgressMs - lineStartMs) / spanMs));
-          // Slightly lead the gradient sweep so vocals feel responsive
           const pct = Math.min(100, (ratio * 105).toFixed(2));
           children[foundIndex].style.setProperty('--line-progress', `${pct}%`);
         }
       }
 
       // =========================================================================
-      // TRACK TRANSITION HANDLER (AUTOMATIC LYRICS-FIRST SWITCH)
+      // TRACK TRANSITION HANDLER
       // =========================================================================
       async function onTrackChanged(newTrack) {
         const switchToken = ++state.lastTrackSwitchToken;
@@ -1600,11 +2340,18 @@
         dom.headerTrackArtist.textContent = artistStr;
         dom.dockTrackTitle.textContent = newTrack.name;
         dom.dockTrackArtist.textContent = artistStr;
-        dom.durationLabel.textContent = formatTime(state.durationMs);
+        dom.sideTrackTitle.textContent = newTrack.name;
+        dom.sideTrackArtist.textContent = artistStr;
+
+        const durFormatted = formatTime(state.durationMs);
+        dom.durationLabel.textContent = durFormatted;
+        dom.sideDurationLabel.textContent = durFormatted;
 
         if (newTrack.artwork) {
           dom.dockAlbumArt.src = newTrack.artwork;
+          dom.sideAlbumArt.src = newTrack.artwork;
           crossfadeAmbientBackground(newTrack.artwork);
+          extractDominantColorFromArtwork(newTrack.artwork, newTrack.accent || '#1ed760');
         }
 
         renderLyricsStage({ type: 'loading', lines: [] }, newTrack);
@@ -1617,7 +2364,7 @@
       }
 
       // =========================================================================
-      // 60/120FPS SPRING PHYSICS & PLAYBACK INTERPOLATION LOOP
+      // 120HZ/60FPS SPRING PHYSICS & PLAYBACK LOOP
       // =========================================================================
       function getInterpolatedProgressMs() {
         if (!state.currentTrack) return 0;
@@ -1625,9 +2372,7 @@
         if (state.isPlaying) {
           current += performance.now() - state.lastSyncPerfNow;
         }
-        if (state.durationMs > 0) {
-          current = Math.min(current, state.durationMs);
-        }
+        if (state.durationMs > 0) current = Math.min(current, state.durationMs);
         return Math.max(0, current);
       }
 
@@ -1642,21 +2387,20 @@
           if (state.mode !== 'idle' && state.currentTrack) {
             const currentMs = getInterpolatedProgressMs();
 
-            // Demo mode automatic song transition at track end
             if (state.mode === 'demo' && state.isPlaying && state.durationMs > 0 && currentMs >= state.durationMs - 150) {
               triggerNextDemoTrack(true);
             } else {
-              // Update scrubber & time labels smoothly
               if (!state.isScrubbing && state.durationMs > 0) {
                 const ratio = Math.min(1000, Math.max(0, Math.round((currentMs / state.durationMs) * 1000)));
+                const formatted = formatTime(currentMs);
                 dom.progressScrubber.value = String(ratio);
-                dom.currentTimeLabel.textContent = formatTime(currentMs);
+                dom.currentTimeLabel.textContent = formatted;
+                dom.sideProgressScrubber.value = String(ratio);
+                dom.sideCurrentTime.textContent = formatted;
               }
 
-              // Sync active lyric line & luminous vocal gradient sweep
               updateActiveLyricAndSweep(currentMs + state.offsetMs);
 
-              // Frame-rate-independent spring-damped scroll physics
               if (state.lyricsType === 'synced' && !state.userManualScroll) {
                 const diff = state.targetScrollY - state.currentScrollY;
                 if (Math.abs(diff) > 0.25) {
@@ -1665,7 +2409,6 @@
                   dom.lyricsViewport.scrollTop = state.currentScrollY;
                 }
               } else if (state.userManualScroll) {
-                // Keep spring state aligned with user's manual scroll position
                 state.currentScrollY = dom.lyricsViewport.scrollTop;
               }
             }
@@ -1682,45 +2425,36 @@
         state.baseProgressMs = Number(progressMs || 0);
         state.lastSyncPerfNow = performance.now();
 
+        document.querySelectorAll('.dock-play-icon, .side-play-icon').forEach((el) => el.classList.toggle('hidden', state.isPlaying));
+        document.querySelectorAll('.dock-pause-icon, .side-pause-icon').forEach((el) => el.classList.toggle('hidden', !state.isPlaying));
+
         if (state.isPlaying) {
           dom.eqIndicator.classList.remove('eq-paused');
-          dom.playIcon.classList.add('hidden');
-          dom.pauseIcon.classList.remove('hidden');
           requestScreenWakeLock();
         } else {
           dom.eqIndicator.classList.add('eq-paused');
-          dom.playIcon.classList.remove('hidden');
-          dom.pauseIcon.classList.add('hidden');
-          if (!state.isFullView) {
-            releaseScreenWakeLock();
-          }
+          if (!state.isFullView) releaseScreenWakeLock();
         }
       }
 
       async function pollSpotifyCurrentlyPlaying() {
         if (state.mode !== 'spotify') return;
-
         try {
           const res = await spotifyFetch('/me/player/currently-playing');
           if (!res) return;
 
           if (res.status === 204) {
-            if (state.isPlaying) {
-              setPlaybackState(false, state.baseProgressMs);
-            }
+            if (state.isPlaying) setPlaybackState(false, state.baseProgressMs);
             if (!state.currentTrack) {
               dom.headerTrackTitle.textContent = 'No Active Spotify Playback';
-              dom.headerTrackArtist.textContent = 'Start playing any song on Spotify';
+              dom.headerTrackArtist.textContent = 'Play any song on Spotify';
             }
             return;
           }
 
           if (!res.ok) return;
-
           const data = await res.json();
-          if (!data || !data.item || data.currently_playing_type !== 'track') {
-            return;
-          }
+          if (!data || !data.item || data.currently_playing_type !== 'track') return;
 
           const item = data.item;
           const incomingTrack = {
@@ -1729,9 +2463,7 @@
             artists: (item.artists || []).map((a) => a.name),
             album: item.album ? item.album.name : '',
             duration_ms: item.duration_ms || 0,
-            artwork: item.album && item.album.images && item.album.images.length > 0
-              ? item.album.images[0].url
-              : '',
+            artwork: item.album && item.album.images && item.album.images.length > 0 ? item.album.images[0].url : '',
           };
 
           setPlaybackState(data.is_playing, data.progress_ms || 0);
@@ -1739,9 +2471,7 @@
           if (!state.currentTrack || state.currentTrack.id !== incomingTrack.id) {
             await onTrackChanged(incomingTrack);
           }
-        } catch (err) {
-          console.error('Spotify polling error:', err);
-        }
+        } catch (_) {}
       }
 
       function startSpotifyMode() {
@@ -1758,7 +2488,7 @@
         dom.modeBadge.textContent = 'LIVE';
         dom.modeBadge.classList.remove('hidden');
         dom.connectionDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
-        dom.connectionLabel.textContent = 'Connected';
+        dom.connectionLabel.textContent = 'Live';
 
         startAnimationLoop();
         pollSpotifyCurrentlyPlaying();
@@ -1766,7 +2496,7 @@
       }
 
       // =========================================================================
-      // INTERACTIVE DEMO MODE (NO OAUTH REQUIRED)
+      // DEMO MODE
       // =========================================================================
       function startDemoMode() {
         stopAllTimers();
@@ -1787,35 +2517,35 @@
 
         loadDemoTrack(0, true);
         startAnimationLoop();
-        showToast('Live Demo active! Tap any lyric line to seek or test Full View.', 'success');
+        showToast('Live Demo active! Try Rotate or tap "Aa" to customize text.', 'success');
       }
 
       function loadDemoTrack(index, autoPlay = true) {
         state.demoTrackIndex = (index + DEMO_TRACKS.length) % DEMO_TRACKS.length;
         const raw = DEMO_TRACKS[state.demoTrackIndex];
-        const trackObj = {
+        setPlaybackState(autoPlay, 0);
+        onTrackChanged({
           id: raw.id,
           name: raw.name,
           artists: raw.artists,
           album: raw.album,
           duration_ms: raw.duration_ms,
           artwork: raw.artwork,
+          accent: raw.accent,
           demoLrc: raw.lrc,
-        };
-        setPlaybackState(autoPlay, 0);
-        onTrackChanged(trackObj);
+        });
       }
 
       function triggerNextDemoTrack(autoTriggered = false) {
         const nextIdx = (state.demoTrackIndex + 1) % DEMO_TRACKS.length;
         loadDemoTrack(nextIdx, true);
         if (!autoTriggered) {
-          showToast(`Song transitioned → "${DEMO_TRACKS[nextIdx].name}"`, 'info');
+          showToast(`Song switched → "${DEMO_TRACKS[nextIdx].name}"`, 'info');
         }
       }
 
       // =========================================================================
-      // INTERACTIVE PLAYER CONTROLS (SEEK, PLAY/PAUSE, NEXT/PREV)
+      // PLAYER TRANSPORT & SEEK CONTROLS
       // =========================================================================
       async function seekToPositionMs(targetMs) {
         const clampedMs = Math.max(0, Math.min(state.durationMs || targetMs, Math.round(targetMs)));
@@ -1824,51 +2554,36 @@
 
         if (state.mode === 'spotify') {
           try {
-            const res = await spotifyFetch(`/me/player/seek?position_ms=${clampedMs}`, {
-              method: 'PUT',
-            });
+            const res = await spotifyFetch(`/me/player/seek?position_ms=${clampedMs}`, { method: 'PUT' });
             if (res && res.status === 403) {
-              showToast('Spotify Premium is required to seek playback remotely.', 'warn');
+              showToast('Spotify Premium is required to seek remotely.', 'warn');
             }
-          } catch (err) {
-            console.error('Seek failed:', err);
-          }
+          } catch (_) {}
         }
       }
 
       function handleLyricLineClick(lineIndex) {
         const line = state.parsedLines[lineIndex];
         if (!line || line.timeMs == null) return;
-
         state.userManualScroll = false;
         state.currentScrollY = dom.lyricsViewport.scrollTop;
         dom.recenterBtn.classList.add('hidden');
         seekToPositionMs(line.timeMs);
-        if (state.isFullView) {
-          showTheaterHudTemporarily();
-        }
+        if (state.isFullView) showTheaterHudTemporarily();
       }
 
       async function togglePlayPause() {
         if (state.mode === 'demo') {
-          const current = getInterpolatedProgressMs();
-          setPlaybackState(!state.isPlaying, current);
+          setPlaybackState(!state.isPlaying, getInterpolatedProgressMs());
           return;
         }
-
         if (state.mode === 'spotify') {
-          const current = getInterpolatedProgressMs();
           const nextState = !state.isPlaying;
-          setPlaybackState(nextState, current);
+          setPlaybackState(nextState, getInterpolatedProgressMs());
           try {
-            const endpoint = nextState ? '/me/player/play' : '/me/player/pause';
-            const res = await spotifyFetch(endpoint, { method: 'PUT' });
-            if (res && res.status === 403) {
-              showToast('Spotify Premium is required to control play/pause remotely.', 'warn');
-            }
-          } catch (err) {
-            console.error('Play/Pause error:', err);
-          }
+            const res = await spotifyFetch(nextState ? '/me/player/play' : '/me/player/pause', { method: 'PUT' });
+            if (res && res.status === 403) showToast('Spotify Premium is required to control playback.', 'warn');
+          } catch (_) {}
         }
       }
 
@@ -1880,57 +2595,36 @@
         if (state.mode === 'spotify') {
           try {
             const res = await spotifyFetch('/me/player/next', { method: 'POST' });
-            if (res && res.status === 403) {
-              showToast('Spotify Premium is required to skip tracks remotely.', 'warn');
-            } else {
-              setTimeout(pollSpotifyCurrentlyPlaying, 350);
-            }
-          } catch (err) {
-            console.error('Next track error:', err);
-          }
+            if (res && res.status === 403) showToast('Spotify Premium is required to skip tracks.', 'warn');
+            else setTimeout(pollSpotifyCurrentlyPlaying, 350);
+          } catch (_) {}
         }
       }
 
       async function skipPreviousTrack() {
         if (state.mode === 'demo') {
-          const current = getInterpolatedProgressMs();
-          if (current > 3500) {
-            seekToPositionMs(0);
-          } else {
-            loadDemoTrack(state.demoTrackIndex - 1, true);
-          }
+          if (getInterpolatedProgressMs() > 3500) seekToPositionMs(0);
+          else loadDemoTrack(state.demoTrackIndex - 1, true);
           return;
         }
         if (state.mode === 'spotify') {
           try {
             const res = await spotifyFetch('/me/player/previous', { method: 'POST' });
-            if (res && res.status === 403) {
-              showToast('Spotify Premium is required to skip tracks remotely.', 'warn');
-            } else {
-              setTimeout(pollSpotifyCurrentlyPlaying, 350);
-            }
-          } catch (err) {
-            console.error('Previous track error:', err);
-          }
+            if (res && res.status === 403) showToast('Spotify Premium is required to skip tracks.', 'warn');
+            else setTimeout(pollSpotifyCurrentlyPlaying, 350);
+          } catch (_) {}
         }
       }
 
       function stopAllTimers() {
-        if (state.pollTimer) {
-          clearInterval(state.pollTimer);
-          state.pollTimer = null;
-        }
-        if (state.rafId) {
-          cancelAnimationFrame(state.rafId);
-          state.rafId = null;
-        }
+        if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
       }
 
       function disconnectSession(notify = true) {
         stopAllTimers();
-        if (state.isFullView) {
-          exitFullView();
-        }
+        if (state.isFullView) exitFullView();
+        if (state.isStudioOpen) toggleTextStudio(false);
         releaseScreenWakeLock();
 
         state.mode = 'idle';
@@ -1961,25 +2655,22 @@
         dom.headerTrackArtist.textContent = 'Connect Spotify or Try Demo';
         dom.eqIndicator.classList.add('eq-paused');
 
-        if (notify) {
-          showToast('Disconnected session.', 'info');
-        }
+        if (notify) showToast('Disconnected session.', 'info');
       }
 
       // =========================================================================
       // EVENT LISTENERS & INITIALIZATION
       // =========================================================================
       function initEventListeners() {
+        // Spotify Setup & Copy Redirect URI
         dom.clientIdInput.addEventListener('input', (e) => {
-          const val = e.target.value.trim();
-          state.clientId = val;
-          localStorage.setItem(STORAGE.CLIENT_ID, val);
+          state.clientId = e.target.value.trim();
+          localStorage.setItem(STORAGE.CLIENT_ID, state.clientId);
         });
 
         dom.copyRedirectBtn.addEventListener('click', () => {
-          const uri = getRedirectUri();
           const tempInput = document.createElement('textarea');
-          tempInput.value = uri;
+          tempInput.value = getRedirectUri();
           tempInput.style.position = 'fixed';
           tempInput.style.opacity = '0';
           document.body.appendChild(tempInput);
@@ -1988,10 +2679,8 @@
             document.execCommand('copy');
             dom.copyRedirectLabel.textContent = 'Copied!';
             showToast('Redirect URI copied to clipboard!', 'success');
-            setTimeout(() => {
-              dom.copyRedirectLabel.textContent = 'Copy URI';
-            }, 2000);
-          } catch (err) {
+            setTimeout(() => { dom.copyRedirectLabel.textContent = 'Copy URI'; }, 2000);
+          } catch (_) {
             showToast('Select and copy the Redirect URI manually.', 'warn');
           }
           document.body.removeChild(tempInput);
@@ -2001,43 +2690,26 @@
         dom.tryDemoBtn.addEventListener('click', startDemoMode);
         dom.disconnectBtn.addEventListener('click', () => disconnectSession(true));
         dom.simulateTransitionBtn.addEventListener('click', () => triggerNextDemoTrack(false));
+        dom.rotateOrientationBtn.addEventListener('click', handleRotateButtonClick);
 
         dom.openSetupBtn.addEventListener('click', () => {
           if (state.mode === 'idle') return;
           const isHidden = dom.setupOverlay.classList.contains('hidden');
-          if (isHidden) {
-            dom.setupOverlay.classList.remove('hidden');
-            dom.lyricsViewport.classList.add('hidden');
-          } else {
-            dom.setupOverlay.classList.add('hidden');
-            dom.lyricsViewport.classList.remove('hidden');
-          }
+          dom.setupOverlay.classList.toggle('hidden', !isHidden);
+          dom.lyricsViewport.classList.toggle('hidden', isHidden);
         });
 
-        // Lyric Sync Offset Controls (-0.25s / reset / +0.25s)
+        // Lyric Sync Offset
         function updateOffsetDisplay() {
           const sec = (state.offsetMs / 1000).toFixed(2);
           dom.offsetResetBtn.textContent = `${state.offsetMs > 0 ? '+' : ''}${sec}s`;
           if (state.isFullView) showTheaterHudTemporarily();
         }
+        dom.offsetMinusBtn.addEventListener('click', () => { state.offsetMs -= 250; updateOffsetDisplay(); });
+        dom.offsetPlusBtn.addEventListener('click', () => { state.offsetMs += 250; updateOffsetDisplay(); });
+        dom.offsetResetBtn.addEventListener('click', () => { state.offsetMs = 0; updateOffsetDisplay(); showToast('Sync offset reset to 0.00s', 'info'); });
 
-        dom.offsetMinusBtn.addEventListener('click', () => {
-          state.offsetMs -= 250;
-          updateOffsetDisplay();
-        });
-
-        dom.offsetPlusBtn.addEventListener('click', () => {
-          state.offsetMs += 250;
-          updateOffsetDisplay();
-        });
-
-        dom.offsetResetBtn.addEventListener('click', () => {
-          state.offsetMs = 0;
-          updateOffsetDisplay();
-          showToast('Lyric sync offset reset to 0.00s', 'info');
-        });
-
-        // Manual Scroll Detection -> Yield to User Scroll, then Spring-Glide Back After 2.2s
+        // Manual Scroll Override (3.5s grace period before gliding back)
         function handleUserScrollInteraction() {
           if (state.isFullView) showTheaterHudTemporarily();
           if (state.lyricsType !== 'synced') return;
@@ -2050,10 +2722,8 @@
             state.userManualScroll = false;
             state.currentScrollY = dom.lyricsViewport.scrollTop;
             dom.recenterBtn.classList.add('hidden');
-            if (state.activeLineIndex >= 0) {
-              computeTargetScrollForLine(state.activeLineIndex);
-            }
-          }, 2200);
+            if (state.activeLineIndex >= 0) computeTargetScrollForLine(state.activeLineIndex);
+          }, 3500);
         }
 
         dom.lyricsViewport.addEventListener('wheel', handleUserScrollInteraction, { passive: true });
@@ -2064,12 +2734,10 @@
           state.currentScrollY = dom.lyricsViewport.scrollTop;
           dom.recenterBtn.classList.add('hidden');
           if (state.manualScrollTimer) clearTimeout(state.manualScrollTimer);
-          if (state.activeLineIndex >= 0) {
-            computeTargetScrollForLine(state.activeLineIndex);
-          }
+          if (state.activeLineIndex >= 0) computeTargetScrollForLine(state.activeLineIndex);
         });
 
-        // Tap anywhere on the stage in Theater Full View to toggle HUD visibility
+        // Tap stage in Theater Full View to toggle HUD
         dom.karaokeStage.addEventListener('click', (e) => {
           if (!state.isFullView) return;
           if (e.target.closest('button')) return;
@@ -2082,55 +2750,171 @@
           }
         });
 
-        // Keep HUD alive while interacting with top bar or player dock in Theater Full View
         dom.topHudBar.addEventListener('pointerdown', showTheaterHudTemporarily);
         dom.playerDock.addEventListener('pointerdown', showTheaterHudTemporarily);
 
-        // Transport Controls
-        dom.playPauseBtn.addEventListener('click', togglePlayPause);
-        dom.nextTrackBtn.addEventListener('click', skipNextTrack);
-        dom.prevTrackBtn.addEventListener('click', skipPreviousTrack);
-
-        // Progress Scrubber
-        dom.progressScrubber.addEventListener('input', () => {
-          state.isScrubbing = true;
-          const ratio = Number(dom.progressScrubber.value) / 1000;
-          const previewMs = ratio * (state.durationMs || 0);
-          dom.currentTimeLabel.textContent = formatTime(previewMs);
-          if (state.isFullView) showTheaterHudTemporarily();
+        // Delegated Transport & Studio Actions (Works for both Portrait Dock & Landscape Sidebar)
+        document.body.addEventListener('click', (e) => {
+          const actionBtn = e.target.closest('[data-action]');
+          if (!actionBtn) return;
+          const action = actionBtn.dataset.action;
+          if (action === 'play-pause') togglePlayPause();
+          else if (action === 'next-track') skipNextTrack();
+          else if (action === 'prev-track') skipPreviousTrack();
+          else if (action === 'toggle-studio') toggleTextStudio();
+          else if (action === 'toggle-fullview') toggleFullView();
         });
 
-        dom.progressScrubber.addEventListener('change', () => {
-          const ratio = Number(dom.progressScrubber.value) / 1000;
-          const targetMs = ratio * (state.durationMs || 0);
-          state.isScrubbing = false;
-          seekToPositionMs(targetMs);
+        // Scrubbers (Portrait & Landscape)
+        [dom.progressScrubber, dom.sideProgressScrubber].forEach((scrubber) => {
+          scrubber.addEventListener('input', () => {
+            state.isScrubbing = true;
+            const previewMs = (Number(scrubber.value) / 1000) * (state.durationMs || 0);
+            const formatted = formatTime(previewMs);
+            dom.currentTimeLabel.textContent = formatted;
+            dom.sideCurrentTime.textContent = formatted;
+            if (state.isFullView) showTheaterHudTemporarily();
+          });
+
+          scrubber.addEventListener('change', () => {
+            const targetMs = (Number(scrubber.value) / 1000) * (state.durationMs || 0);
+            state.isScrubbing = false;
+            seekToPositionMs(targetMs);
+          });
         });
 
-        // Font Size Cycle (Small -> Medium -> Large)
-        const fontPresets = ['font-preset-sm', 'font-preset-md', 'font-preset-lg'];
-        dom.fontSizeBtn.addEventListener('click', () => {
-          dom.lyricsViewport.classList.remove(fontPresets[state.fontSizeIndex]);
-          state.fontSizeIndex = (state.fontSizeIndex + 1) % fontPresets.length;
-          dom.lyricsViewport.classList.add(fontPresets[state.fontSizeIndex]);
-          if (state.activeLineIndex >= 0 && !state.userManualScroll) {
-            computeTargetScrollForLine(state.activeLineIndex);
-          }
-          if (state.isFullView) showTheaterHudTemporarily();
-        });
-
-        // Hybrid Full View Toggle & Exit Pill
-        dom.fullscreenBtn.addEventListener('click', toggleFullView);
-        dom.exitFullViewPill.addEventListener('click', (e) => {
-          e.stopPropagation();
-          exitFullView();
-        });
-
-        // Sync state if user exits native fullscreen via Escape key
+        // Exit Full View Pill & Native Fullscreen Sync
+        dom.exitFullViewPill.addEventListener('click', (e) => { e.stopPropagation(); exitFullView(); });
         document.addEventListener('fullscreenchange', () => {
-          if (!document.fullscreenElement && state.isFullView && !isIosDevice()) {
-            exitFullView();
-          }
+          if (!document.fullscreenElement && state.isFullView && !isIosDevice()) exitFullView();
+        });
+
+        // =====================================================================
+        // TEXT CUSTOMIZATION STUDIO ("Aa") LISTENERS
+        // =====================================================================
+        dom.closeStudioBtn.addEventListener('click', () => toggleTextStudio(false));
+        dom.resetTextStyleBtn.addEventListener('click', () => {
+          state.textSettings = { ...DEFAULT_TEXT_SETTINGS };
+          applyTextSettingsToDOM();
+          showToast('Reset text style to Apple Sing default', 'info');
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const preset = TEXT_PRESETS[btn.dataset.preset];
+            if (preset) {
+              state.textSettings = { ...state.textSettings, ...preset };
+              applyTextSettingsToDOM();
+            }
+          });
+        });
+
+        // Font Size Slider & Quick Size Pills
+        dom.fontSizeSlider.addEventListener('input', (e) => {
+          state.textSettings.fontSize = Number(e.target.value);
+          applyTextSettingsToDOM();
+        });
+        document.querySelectorAll('[data-quick-size]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.textSettings.fontSize = Number(btn.dataset.quickSize);
+            applyTextSettingsToDOM();
+          });
+        });
+
+        // Active Color Picker, Swatches & Auto Album Color
+        dom.activeColorPicker.addEventListener('input', (e) => {
+          state.textSettings.autoAlbumColor = false;
+          state.textSettings.activeColor = e.target.value;
+          applyTextSettingsToDOM();
+        });
+        document.querySelectorAll('[data-active-color]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.textSettings.autoAlbumColor = false;
+            state.textSettings.activeColor = btn.dataset.activeColor;
+            applyTextSettingsToDOM();
+          });
+        });
+        dom.autoAlbumColorToggle.addEventListener('change', (e) => {
+          state.textSettings.autoAlbumColor = e.target.checked;
+          applyTextSettingsToDOM();
+        });
+
+        // Inactive Color & Opacity
+        dom.inactiveColorPicker.addEventListener('input', (e) => {
+          state.textSettings.inactiveColor = e.target.value;
+          applyTextSettingsToDOM();
+        });
+        dom.inactiveOpacitySlider.addEventListener('input', (e) => {
+          state.textSettings.inactiveOpacity = Number(e.target.value);
+          applyTextSettingsToDOM();
+        });
+
+        // Highlight Mode
+        document.querySelectorAll('.hl-mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.textSettings.highlightMode = btn.dataset.hlMode;
+            applyTextSettingsToDOM();
+          });
+        });
+
+        // Font Family & Weight
+        dom.fontFamilySelect.addEventListener('change', (e) => {
+          state.textSettings.fontKey = e.target.value;
+          applyTextSettingsToDOM();
+        });
+        dom.fontWeightSelect.addEventListener('change', (e) => {
+          state.textSettings.fontWeight = e.target.value;
+          applyTextSettingsToDOM();
+        });
+
+        // Alignment & Case
+        document.querySelectorAll('.align-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.textSettings.align = btn.dataset.align;
+            applyTextSettingsToDOM();
+          });
+        });
+        document.querySelectorAll('.case-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.textSettings.textCase = btn.dataset.case;
+            applyTextSettingsToDOM();
+          });
+        });
+
+        // Spacing Sliders
+        dom.lineHeightSlider.addEventListener('input', (e) => {
+          state.textSettings.lineHeight = Number(e.target.value);
+          applyTextSettingsToDOM();
+        });
+        dom.letterSpacingSlider.addEventListener('input', (e) => {
+          state.textSettings.letterSpacing = Number(e.target.value);
+          applyTextSettingsToDOM();
+        });
+        dom.lineGapSlider.addEventListener('input', (e) => {
+          state.textSettings.lineGap = Number(e.target.value);
+          applyTextSettingsToDOM();
+        });
+
+        // Effects Sliders & Stroke
+        dom.glowStrengthSlider.addEventListener('input', (e) => {
+          state.textSettings.glowStrength = Number(e.target.value);
+          applyTextSettingsToDOM();
+        });
+        dom.depthBlurSlider.addEventListener('input', (e) => {
+          state.textSettings.depthBlur = Number(e.target.value);
+          applyTextSettingsToDOM();
+        });
+        document.querySelectorAll('.stroke-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.textSettings.strokeWidth = btn.dataset.stroke;
+            applyTextSettingsToDOM();
+          });
+        });
+
+        dom.hideLandscapeSidebarToggle.addEventListener('change', (e) => {
+          state.textSettings.hideLandscapeSidebar = e.target.checked;
+          applyTextSettingsToDOM();
         });
 
         // Keyboard Shortcuts
@@ -2139,8 +2923,9 @@
           if (e.code === 'Space' && state.mode !== 'idle') {
             e.preventDefault();
             togglePlayPause();
-          } else if (e.code === 'Escape' && state.isFullView) {
-            exitFullView();
+          } else if (e.code === 'Escape') {
+            if (state.isStudioOpen) toggleTextStudio(false);
+            else if (state.isFullView) exitFullView();
           }
         });
       }
@@ -2151,6 +2936,7 @@
       async function bootstrap() {
         dom.clientIdInput.value = state.clientId;
         dom.redirectUriDisplay.textContent = getRedirectUri();
+        applyTextSettingsToDOM();
         initEventListeners();
 
         const callbackSucceeded = await handleOAuthCallbackIfPresent();
