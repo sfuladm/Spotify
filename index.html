@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SingLive" />
+  <meta name="theme-color" content="#07070a" />
   <title>SingLive — Apple Music Style Spotify Karaoke</title>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,102 +36,157 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
       background-color: #07070a;
       color: #ffffff;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
       user-select: none;
+      overscroll-behavior: none;
     }
 
-    /* Dynamic Full-Bleed Album Artwork Mesh Background */
+    /* 3-Layer Dynamic Full-Bleed Album Artwork Aurora Mesh Background */
     .ambient-stage {
       position: fixed;
       inset: 0;
       z-index: 0;
       overflow: hidden;
-      background: radial-gradient(circle at 20% 20%, #1a162b 0%, #09090d 75%);
+      background: radial-gradient(circle at 20% 20%, #1a162b 0%, #07070a 80%);
+      pointer-events: none;
     }
 
     .ambient-layer {
       position: absolute;
-      inset: -25%;
+      inset: -30%;
       background-size: cover;
       background-position: center;
-      filter: blur(85px) saturate(185%) brightness(0.62);
-      transform: scale(1.15);
+      filter: blur(90px) saturate(200%) brightness(0.58);
+      transform: scale(1.2) translate3d(0, 0, 0);
       opacity: 0;
-      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
-      animation: ambientDrift 26s ease-in-out infinite alternate;
+      transition: opacity 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: ambientDriftPrimary 28s ease-in-out infinite alternate;
       will-change: transform, opacity;
     }
 
     .ambient-layer.visible {
-      opacity: 0.9;
+      opacity: 0.88;
+    }
+
+    .ambient-aurora-orb {
+      position: absolute;
+      inset: -25%;
+      background-size: cover;
+      background-position: 75% 25%;
+      mix-blend-mode: screen;
+      filter: blur(110px) saturate(220%) brightness(0.42);
+      opacity: 0;
+      transition: opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: ambientDriftSecondary 22s ease-in-out infinite alternate-reverse;
+      will-change: transform, opacity;
+    }
+
+    .ambient-aurora-orb.visible {
+      opacity: 0.55;
     }
 
     .ambient-vignette {
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 45%, rgba(10, 10, 15, 0.15) 0%, rgba(5, 5, 10, 0.78) 100%),
-        linear-gradient(180deg, rgba(6, 6, 10, 0.72) 0%, rgba(6, 6, 10, 0.1) 24%, rgba(6, 6, 10, 0.12) 74%, rgba(6, 6, 10, 0.88) 100%);
+        radial-gradient(circle at 50% 40%, rgba(10, 10, 16, 0.08) 0%, rgba(5, 5, 10, 0.76) 100%),
+        linear-gradient(180deg, rgba(6, 6, 10, 0.68) 0%, rgba(6, 6, 10, 0.06) 24%, rgba(6, 6, 10, 0.1) 74%, rgba(6, 6, 10, 0.88) 100%);
       pointer-events: none;
     }
 
-    @keyframes ambientDrift {
+    @keyframes ambientDriftPrimary {
       0% {
-        transform: scale(1.15) translate3d(-3%, -2%, 0) rotate(0deg);
+        transform: scale(1.18) translate3d(-4%, -2%, 0) rotate(0deg);
       }
       50% {
-        transform: scale(1.26) translate3d(3%, 2%, 0) rotate(4deg);
+        transform: scale(1.3) translate3d(3%, 2%, 0) rotate(5deg);
       }
       100% {
-        transform: scale(1.18) translate3d(-2%, 3%, 0) rotate(-3deg);
+        transform: scale(1.22) translate3d(-2%, 4%, 0) rotate(-4deg);
+      }
+    }
+
+    @keyframes ambientDriftSecondary {
+      0% {
+        transform: scale(1.25) translate3d(5%, 3%, 0) rotate(0deg);
+      }
+      100% {
+        transform: scale(1.35) translate3d(-5%, -4%, 0) rotate(-7deg);
       }
     }
 
     /* Glassmorphism Utilities */
     .glass-pill {
       background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(24px) saturate(160%);
-      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      backdrop-filter: blur(24px) saturate(170%);
+      -webkit-backdrop-filter: blur(24px) saturate(170%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
     }
 
     .glass-card {
-      background: rgba(18, 18, 26, 0.72);
+      background: rgba(18, 18, 26, 0.74);
       backdrop-filter: blur(32px) saturate(180%);
       -webkit-backdrop-filter: blur(32px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
     }
 
-    /* Lyrics Viewport & Edge Masking */
+    /* Top HUD & Bottom Dock Smooth Transitions + Theater Full View Auto-Hide */
+    #topHudBar {
+      padding-top: max(0.65rem, env(safe-area-inset-top));
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      will-change: transform, opacity;
+    }
+
+    #playerDock {
+      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      will-change: transform, opacity;
+    }
+
+    body.theater-mode.hud-hidden #topHudBar {
+      opacity: 0;
+      transform: translate3d(0, -110%, 0);
+      pointer-events: none;
+    }
+
+    body.theater-mode.hud-hidden #playerDock {
+      opacity: 0;
+      transform: translate3d(0, 115%, 0);
+      pointer-events: none;
+    }
+
+    /* Lyrics Viewport & Edge Masking (Spring-Driven Scroll — No Native Smooth Override) */
     .lyrics-scroller {
       height: 100%;
       width: 100%;
       overflow-y: auto;
-      scroll-behavior: smooth;
+      scroll-behavior: auto;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
       mask-image: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0, 0, 0, 0.35) 10%,
-        #000000 22%,
-        #000000 76%,
-        rgba(0, 0, 0, 0.25) 90%,
+        rgba(0, 0, 0, 0.3) 8%,
+        #000000 20%,
+        #000000 78%,
+        rgba(0, 0, 0, 0.25) 92%,
         transparent 100%
       );
       -webkit-mask-image: linear-gradient(
         to bottom,
         transparent 0%,
-        rgba(0, 0, 0, 0.35) 10%,
-        #000000 22%,
-        #000000 76%,
-        rgba(0, 0, 0, 0.25) 90%,
+        rgba(0, 0, 0, 0.3) 8%,
+        #000000 20%,
+        #000000 78%,
+        rgba(0, 0, 0, 0.25) 92%,
         transparent 100%
       );
     }
@@ -136,15 +195,15 @@
       display: none;
     }
 
-    /* Apple Music Sing Kinetic Lyric Lines */
+    /* Apple Music Sing Kinetic Lyric Lines (GPU-Composited Depth & Sweep) */
     .lyric-line {
+      --line-progress: 0%;
       transform-origin: left center;
       transition:
-        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        filter 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        color 0.35s ease,
-        text-shadow 0.45s ease;
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.25s ease;
       cursor: pointer;
       border-radius: 16px;
       will-change: transform, opacity, filter;
@@ -154,63 +213,105 @@
       background: rgba(255, 255, 255, 0.05);
     }
 
-    /* State: Upcoming lines */
-    .lyric-line.upcoming {
-      opacity: 0.44;
-      transform: scale(0.96) translate3d(0, 0, 0);
-      filter: blur(0.35px);
-      color: rgba(255, 255, 255, 0.88);
-    }
-
-    .lyric-line.upcoming:hover {
-      opacity: 0.78;
-      filter: blur(0px);
-    }
-
-    /* State: Active current line */
-    .lyric-line.active {
+    /* Progressive Distance-Based Depth Tiers */
+    .lyric-line.dist-0 {
       opacity: 1;
-      transform: scale(1.045) translate3d(0, 0, 0);
+      transform: translate3d(0, 0, 0) scale(1);
       filter: blur(0px);
-      color: #ffffff;
-      text-shadow:
-        0 0 28px rgba(255, 255, 255, 0.45),
-        0 4px 18px rgba(0, 0, 0, 0.35);
+      background-image: linear-gradient(
+        90deg,
+        #ffffff 0%,
+        #ffffff var(--line-progress),
+        rgba(255, 255, 255, 0.44) calc(var(--line-progress) + 9%),
+        rgba(255, 255, 255, 0.44) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 32px rgba(255, 255, 255, 0.24);
     }
 
-    /* State: Past sung lines */
-    .lyric-line.past {
-      opacity: 0.24;
-      transform: scale(0.95) translate3d(0, 0, 0);
-      filter: blur(1.4px);
-      color: rgba(255, 255, 255, 0.7);
+    .lyric-line.dist-1 {
+      opacity: 0.46;
+      transform: translate3d(0, 0, 0) scale(0.95);
+      filter: blur(0.35px);
+      color: rgba(255, 255, 255, 0.9);
     }
 
-    .lyric-line.past:hover {
-      opacity: 0.65;
+    .lyric-line.dist-2 {
+      opacity: 0.3;
+      transform: translate3d(0, 0, 0) scale(0.925);
+      filter: blur(0.9px);
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .lyric-line.dist-far {
+      opacity: 0.18;
+      transform: translate3d(0, 0, 0) scale(0.9);
+      filter: blur(1.65px);
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .lyric-line.past-line {
+      opacity: 0.22;
+      transform: translate3d(0, 0, 0) scale(0.92);
+      filter: blur(1.35px);
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .lyric-line:not(.dist-0):hover {
+      opacity: 0.82;
       filter: blur(0px);
+    }
+
+    /* Staggered Upward Cascade Entrance on Track Change */
+    @keyframes lyricCascadeIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 26px, 0) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .lyric-cascade-enter {
+      animation: lyricCascadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
     }
 
     /* Plain (unsynced) lyric mode */
     .lyric-line.plain {
-      opacity: 0.86;
-      transform: scale(1);
+      opacity: 0.88;
+      transform: translate3d(0, 0, 0) scale(1);
       filter: none;
+      color: #ffffff;
       cursor: default;
     }
 
-    /* Font size presets */
+    /* Font size presets (Automatically boosted slightly in Theater Full View) */
     .font-preset-sm .lyric-line {
-      font-size: clamp(1.35rem, 2.7vw, 2.15rem);
-      line-height: 1.32;
+      font-size: clamp(1.38rem, 2.8vw, 2.25rem);
+      line-height: 1.3;
     }
     .font-preset-md .lyric-line {
-      font-size: clamp(1.75rem, 3.6vw, 2.95rem);
-      line-height: 1.26;
+      font-size: clamp(1.78rem, 3.8vw, 3.05rem);
+      line-height: 1.24;
     }
     .font-preset-lg .lyric-line {
-      font-size: clamp(2.15rem, 4.5vw, 3.7rem);
-      line-height: 1.2;
+      font-size: clamp(2.18rem, 4.7vw, 3.8rem);
+      line-height: 1.18;
+    }
+
+    body.theater-mode .font-preset-sm .lyric-line {
+      font-size: clamp(1.55rem, 3.2vw, 2.5rem);
+    }
+    body.theater-mode .font-preset-md .lyric-line {
+      font-size: clamp(1.98rem, 4.3vw, 3.35rem);
+    }
+    body.theater-mode .font-preset-lg .lyric-line {
+      font-size: clamp(2.4rem, 5.2vw, 4.1rem);
     }
 
     /* Custom Range Scrubber */
@@ -270,10 +371,11 @@
 </head>
 <body class="antialiased selection:bg-white/20">
 
-  <!-- Full-Bleed Blurred Album Art Crossfade Background -->
+  <!-- 3-Layer Full-Bleed Blurred Album Art Crossfade & Aurora Background -->
   <div class="ambient-stage" aria-hidden="true">
     <div id="ambientBgA" class="ambient-layer"></div>
     <div id="ambientBgB" class="ambient-layer"></div>
+    <div id="ambientAuroraC" class="ambient-aurora-orb"></div>
     <div class="ambient-vignette"></div>
   </div>
 
@@ -281,72 +383,89 @@
   <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-full max-w-md px-4"></div>
 
   <!-- Main Application Shell -->
-  <div class="relative z-10 flex flex-col h-full w-full">
+  <div id="appShell" class="relative z-10 flex flex-col h-[100dvh] w-full max-w-full overflow-hidden">
 
-    <!-- Minimal Compact Top Header Pill (Lyrics-First Architecture) -->
-    <header class="flex items-center justify-between gap-2 px-4 sm:px-8 pt-3 sm:pt-5 pb-2 shrink-0">
-      <!-- Left: Compact Track Status Pill (Minimal footprint so lyrics dominate) -->
-      <div id="compactTrackPill" class="glass-pill rounded-full px-3 py-1.5 flex items-center gap-2.5 max-w-[65%] sm:max-w-md transition-all duration-300">
-        <div id="eqIndicator" class="flex items-end gap-0.5 h-3.5 px-1 eq-paused shrink-0" title="Playback Status">
+    <!-- Responsive Mobile-Safe Top HUD Bar (Zero Horizontal Clipping on Narrow Screens) -->
+    <header id="topHudBar" class="w-full max-w-full flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 sm:gap-2 px-3 sm:px-8 pb-2 shrink-0 z-30">
+      <!-- Left: Compact Track Status Pill -->
+      <div id="compactTrackPill" class="glass-pill rounded-full px-2.5 sm:px-3 py-1.5 flex items-center gap-2 min-w-0 flex-1 sm:flex-initial sm:max-w-md transition-all duration-300">
+        <div id="eqIndicator" class="flex items-end gap-0.5 h-3.5 px-0.5 eq-paused shrink-0" title="Playback Status">
           <span class="eq-bar"></span>
           <span class="eq-bar"></span>
           <span class="eq-bar"></span>
         </div>
-        <div class="min-w-0 flex items-center gap-2">
+        <div class="min-w-0 flex items-center gap-1.5 flex-1">
           <span id="headerTrackTitle" class="text-xs sm:text-sm font-semibold text-white truncate">Ready to Sing</span>
-          <span class="text-white/30 text-xs hidden sm:inline">•</span>
-          <span id="headerTrackArtist" class="text-xs text-white/60 truncate hidden sm:inline">Connect Spotify or Try Demo</span>
+          <span class="text-white/30 text-xs hidden md:inline">•</span>
+          <span id="headerTrackArtist" class="text-xs text-white/60 truncate hidden md:inline">Connect Spotify or Try Demo</span>
         </div>
-        <span id="modeBadge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">LIVE</span>
+        <span id="modeBadge" class="hidden text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 shrink-0">LIVE</span>
       </div>
 
-      <!-- Right: Lyric Offset, Demo Song Switcher & Connection Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Right: Compact Action Pills (Gracefully fits 375px–393px portrait screens) -->
+      <div class="flex items-center justify-end gap-1 sm:gap-1.5 shrink-0 max-w-full">
         <!-- Simulate Song Transition Button (Visible in Demo Mode) -->
         <button
           id="simulateTransitionBtn"
           type="button"
-          class="hidden glass-pill hover:bg-white/15 active:scale-95 text-xs font-semibold text-amber-200 border-amber-400/30 px-3 py-2 rounded-full transition flex items-center gap-1.5"
+          class="hidden glass-pill hover:bg-white/15 active:scale-95 text-[11px] sm:text-xs font-semibold text-amber-200 border-amber-400/30 px-2.5 sm:px-3 py-1.5 rounded-full transition flex items-center gap-1 shrink-0"
           title="Simulate an automatic track change to verify instant lyric switching"
         >
-          <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
           </svg>
           <span class="hidden md:inline">Simulate Song Transition</span>
-          <span class="md:hidden">Next Song</span>
+          <span class="md:hidden">Next</span>
         </button>
 
         <!-- Manual Lyric Sync Offset Control (-0.25s / +0.25s) -->
-        <div id="syncOffsetControl" class="hidden glass-pill rounded-full px-2 py-1 flex items-center gap-1 text-xs" title="Adjust lyric timing offset if LRC timestamps run early or late">
-          <button id="offsetMinusBtn" type="button" class="px-2 py-1 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Delay lyrics by 0.25 seconds">-0.25s</button>
-          <button id="offsetResetBtn" type="button" class="px-1.5 py-0.5 rounded-full hover:bg-white/10 font-mono text-[11px] text-white/90 min-w-[44px] text-center" title="Click to reset offset to 0.00s">0.00s</button>
-          <button id="offsetPlusBtn" type="button" class="px-2 py-1 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Advance lyrics by 0.25 seconds">+0.25s</button>
+        <div id="syncOffsetControl" class="hidden glass-pill rounded-full px-1.5 sm:px-2 py-1 flex items-center gap-0.5 sm:gap-1 text-[11px] sm:text-xs shrink-0" title="Adjust lyric timing offset if LRC timestamps run early or late">
+          <button id="offsetMinusBtn" type="button" class="px-1.5 py-0.5 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Delay lyrics by 0.25 seconds">-0.25s</button>
+          <button id="offsetResetBtn" type="button" class="px-1 py-0.5 rounded-full hover:bg-white/10 font-mono text-[10px] sm:text-[11px] text-white/90 min-w-[38px] sm:min-w-[44px] text-center" title="Click to reset offset to 0.00s">0.00s</button>
+          <button id="offsetPlusBtn" type="button" class="px-1.5 py-0.5 rounded-full hover:bg-white/15 active:scale-95 font-semibold text-white/80 transition" aria-label="Advance lyrics by 0.25 seconds">+0.25s</button>
         </div>
 
         <!-- Setup / Account Button -->
         <button
           id="openSetupBtn"
           type="button"
-          class="glass-pill hover:bg-white/15 active:scale-95 text-xs font-semibold text-white/90 px-3 py-2 rounded-full transition flex items-center gap-1.5"
+          class="glass-pill hover:bg-white/15 active:scale-95 text-[11px] sm:text-xs font-semibold text-white/90 px-2.5 sm:px-3 py-1.5 rounded-full transition flex items-center gap-1.5 shrink-0"
+          title="Connection Settings"
         >
-          <span id="connectionDot" class="w-2 h-2 rounded-full bg-white/40"></span>
-          <span id="connectionLabel">Setup</span>
+          <span id="connectionDot" class="w-2 h-2 rounded-full bg-white/40 shrink-0"></span>
+          <span id="connectionLabel" class="hidden sm:inline">Setup</span>
         </button>
 
         <!-- Disconnect / Exit Demo Button (Shown when active) -->
         <button
           id="disconnectBtn"
           type="button"
-          class="hidden glass-pill hover:bg-rose-500/25 border-rose-400/30 active:scale-95 text-xs font-semibold text-rose-200 px-3 py-2 rounded-full transition"
+          class="hidden glass-pill hover:bg-rose-500/25 border-rose-400/30 active:scale-95 text-[11px] sm:text-xs font-semibold text-rose-200 px-2.5 py-1.5 rounded-full transition shrink-0"
           title="Disconnect Spotify or exit Demo Mode"
+          aria-label="Disconnect"
         >
-          Disconnect
+          <span class="hidden sm:inline">Disconnect</span>
+          <svg class="w-3.5 h-3.5 sm:hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
         </button>
       </div>
     </header>
 
-    <!-- Primary Karaoke Lyrics Stage (Occupies 80%+ of screen) -->
-    <main class="relative flex-1 min-h-0 w-full flex flex-col items-center justify-center overflow-hidden">
+    <!-- Primary Karaoke Lyrics Stage (Occupies 85%+ of screen) -->
+    <main id="karaokeStage" class="relative flex-1 min-h-0 w-full flex flex-col items-center justify-center overflow-hidden">
+
+      <!-- Subtle Floating "Exit Full View" Pill (Shown in Theater Full View when HUD is visible) -->
+      <button
+        id="exitFullViewPill"
+        type="button"
+        class="hidden fixed top-16 sm:top-20 right-4 sm:right-8 z-40 glass-pill hover:bg-white/20 active:scale-95 px-3.5 py-2 rounded-full text-xs font-semibold text-white/95 flex items-center gap-1.5 shadow-2xl transition-all duration-300"
+      >
+        <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
+        </svg>
+        <span>Exit Full View</span>
+      </button>
 
       <!-- Setup / Onboarding Overlay Card (Shown before connecting or starting Demo) -->
       <section id="setupOverlay" class="w-full max-w-xl px-4 sm:px-6 z-20 overflow-y-auto max-h-full py-4">
@@ -436,7 +555,7 @@
       <!-- Live Lyrics Viewport -->
       <div
         id="lyricsViewport"
-        class="hidden lyrics-scroller font-preset-md px-6 sm:px-14 md:px-24 lg:px-36"
+        class="hidden lyrics-scroller font-preset-md px-5 sm:px-14 md:px-24 lg:px-36"
       >
         <div id="lyricsContainer" class="max-w-4xl mx-auto py-[42vh] space-y-5 sm:space-y-7">
           <!-- Dynamic lyric lines injected here -->
@@ -457,7 +576,7 @@
     </main>
 
     <!-- Minimal Floating Bottom Glassmorphic Player Control Bar -->
-    <footer id="playerDock" class="hidden shrink-0 px-3 sm:px-8 pb-3 sm:pb-5 pt-1 z-20">
+    <footer id="playerDock" class="hidden shrink-0 px-3 sm:px-8 pt-1 z-30">
       <div class="max-w-4xl mx-auto glass-pill rounded-3xl px-3.5 sm:px-5 py-2.5 sm:py-3 flex flex-col gap-2">
         <!-- Progress Scrubber Row -->
         <div class="flex items-center gap-2.5 text-[11px] font-mono text-white/65">
@@ -551,11 +670,16 @@
               id="fullscreenBtn"
               type="button"
               class="p-2.5 rounded-full hover:bg-white/15 active:scale-95 text-white/85 hover:text-white transition"
-              title="Toggle Fullscreen"
-              aria-label="Toggle Fullscreen"
+              title="Toggle Immersive Full View"
+              aria-label="Toggle Immersive Full View"
             >
-              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <!-- Expand Icon -->
+              <svg id="expandFullIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+              </svg>
+              <!-- Compress Icon -->
+              <svg id="compressFullIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25" />
               </svg>
             </button>
           </div>
@@ -569,9 +693,9 @@
      * SingLive — Apple Music Style Live Spotify Karaoke
      * Architecture:
      * 1. Spotify OAuth 2.0 PKCE Flow (Browser-Safe, automatic refresh token renewal)
-     * 2. 1.5s Spotify Player Polling + 60fps requestAnimationFrame Progress Interpolation
-     * 3. Instant Track Transition Detection -> Immediate LRCLIB Synced Lyrics Swap
-     * 4. Interactive Demo Mode with 2 rich time-synced karaoke tracks & live song transition simulator
+     * 2. 1.5s Spotify Player Polling + 60/120fps requestAnimationFrame Progress Interpolation
+     * 3. Frame-Rate-Independent Spring-Damped Scroll Physics + Real-Time Luminous Vocal Sweep
+     * 4. Hybrid Native Fullscreen + iPhone Safari / Embedded Immersive Theater Full View + Screen Wake Lock
      */
 
     (function () {
@@ -586,6 +710,7 @@
       const SPOTIFY_API_BASE = 'https://api.spotify.com/v1';
       const SPOTIFY_SCOPES = 'user-read-currently-playing user-read-playback-state user-modify-playback-state';
       const POLL_INTERVAL_MS = 1500;
+      const SPRING_STIFFNESS = 9.5; // Exponential spring damping factor
 
       const STORAGE = {
         CLIENT_ID: 'singlive_spotify_client_id',
@@ -666,7 +791,7 @@
         refreshToken: localStorage.getItem(STORAGE.REFRESH_TOKEN) || null,
         expiresAt: Number(localStorage.getItem(STORAGE.EXPIRES_AT) || 0),
 
-        // Playback timing & 60fps interpolation
+        // Playback timing & 60/120fps interpolation
         currentTrack: null,
         isPlaying: false,
         baseProgressMs: 0,
@@ -681,9 +806,19 @@
         offsetMs: 0,
         lyricsCache: new Map(),
 
-        // Scroll & UI state
+        // Spring-Damped Physics Scroll State
+        currentScrollY: 0,
+        targetScrollY: 0,
+        lastFramePerfNow: 0,
         userManualScroll: false,
         manualScrollTimer: null,
+
+        // Theater Full View & Wake Lock State
+        isFullView: false,
+        hudIdleTimer: null,
+        wakeLockSentinel: null,
+
+        // UI & Background State
         fontSizeIndex: 1, // 0: sm, 1: md, 2: lg
         activeBgSlot: 'A',
         pollTimer: null,
@@ -698,9 +833,11 @@
       const dom = {
         ambientBgA: document.getElementById('ambientBgA'),
         ambientBgB: document.getElementById('ambientBgB'),
+        ambientAuroraC: document.getElementById('ambientAuroraC'),
         toastContainer: document.getElementById('toastContainer'),
 
         // Header
+        topHudBar: document.getElementById('topHudBar'),
         eqIndicator: document.getElementById('eqIndicator'),
         headerTrackTitle: document.getElementById('headerTrackTitle'),
         headerTrackArtist: document.getElementById('headerTrackArtist'),
@@ -725,9 +862,11 @@
         copyRedirectLabel: document.getElementById('copyRedirectLabel'),
 
         // Lyrics Stage
+        karaokeStage: document.getElementById('karaokeStage'),
         lyricsViewport: document.getElementById('lyricsViewport'),
         lyricsContainer: document.getElementById('lyricsContainer'),
         recenterBtn: document.getElementById('recenterBtn'),
+        exitFullViewPill: document.getElementById('exitFullViewPill'),
 
         // Player Dock
         playerDock: document.getElementById('playerDock'),
@@ -744,10 +883,12 @@
         nextTrackBtn: document.getElementById('nextTrackBtn'),
         fontSizeBtn: document.getElementById('fontSizeBtn'),
         fullscreenBtn: document.getElementById('fullscreenBtn'),
+        expandFullIcon: document.getElementById('expandFullIcon'),
+        compressFullIcon: document.getElementById('compressFullIcon'),
       };
 
       // =========================================================================
-      // UTILITY FUNCTIONS
+      // UTILITY FUNCTIONS & 3-LAYER AMBIENT AURORA CROSSFADE
       // =========================================================================
       function getRedirectUri() {
         return window.location.origin + window.location.pathname;
@@ -780,7 +921,7 @@
         setTimeout(() => {
           el.classList.add('opacity-0', '-translate-y-2');
           setTimeout(() => el.remove(), 350);
-        }, 3600);
+        }, 3200);
       }
 
       function crossfadeAmbientBackground(imageUrl) {
@@ -791,7 +932,139 @@
         incoming.style.backgroundImage = `url("${imageUrl}")`;
         incoming.classList.add('visible');
         outgoing.classList.remove('visible');
+
+        // Third dynamic aurora layer
+        dom.ambientAuroraC.style.backgroundImage = `url("${imageUrl}")`;
+        dom.ambientAuroraC.classList.add('visible');
+
         state.activeBgSlot = state.activeBgSlot === 'A' ? 'B' : 'A';
+      }
+
+      // =========================================================================
+      // SCREEN WAKE LOCK API (KEEPS SCREEN AWAKE DURING KARAOKE & FULL VIEW)
+      // =========================================================================
+      async function requestScreenWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        if (state.wakeLockSentinel && !state.wakeLockSentinel.released) return;
+        try {
+          state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+          state.wakeLockSentinel.addEventListener('release', () => {
+            state.wakeLockSentinel = null;
+          });
+        } catch (err) {
+          // Silently ignore if low battery or OS denies wake lock
+        }
+      }
+
+      async function releaseScreenWakeLock() {
+        if (state.wakeLockSentinel) {
+          try {
+            await state.wakeLockSentinel.release();
+          } catch (_) {}
+          state.wakeLockSentinel = null;
+        }
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && (state.isPlaying || state.isFullView)) {
+          requestScreenWakeLock();
+        }
+      });
+
+      // =========================================================================
+      // HYBRID NATIVE FULLSCREEN + IPHONE SAFARI / EMBEDDED THEATER FULL VIEW
+      // =========================================================================
+      function isIosDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      }
+
+      function showTheaterHudTemporarily() {
+        if (!state.isFullView) return;
+        document.body.classList.remove('hud-hidden');
+        dom.exitFullViewPill.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+
+        if (state.hudIdleTimer) clearTimeout(state.hudIdleTimer);
+        state.hudIdleTimer = setTimeout(() => {
+          if (state.isFullView) {
+            document.body.classList.add('hud-hidden');
+            dom.exitFullViewPill.classList.add('opacity-0', 'pointer-events-none');
+          }
+        }, 2500);
+      }
+
+      async function enterFullView() {
+        state.isFullView = true;
+        document.body.classList.add('theater-mode');
+        dom.expandFullIcon.classList.add('hidden');
+        dom.compressFullIcon.classList.remove('hidden');
+        dom.exitFullViewPill.classList.remove('hidden');
+
+        // Attempt native fullscreen only when supported (never on iOS Safari where Apple restricts it)
+        const docEl = document.documentElement;
+        const canNativeFullscreen =
+          !isIosDevice() &&
+          (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+          !document.fullscreenElement &&
+          !document.webkitFullscreenElement;
+
+        if (canNativeFullscreen) {
+          try {
+            if (docEl.requestFullscreen) {
+              await docEl.requestFullscreen();
+            } else if (docEl.webkitRequestFullscreen) {
+              await docEl.webkitRequestFullscreen();
+            }
+          } catch (_) {
+            // Silently continue in seamless Immersive Theater Full View without any error toast
+          }
+        }
+
+        requestScreenWakeLock();
+        showTheaterHudTemporarily();
+
+        // Recenter active lyric smoothly for expanded viewport
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          computeTargetScrollForLine(state.activeLineIndex);
+        }
+      }
+
+      async function exitFullView() {
+        state.isFullView = false;
+        if (state.hudIdleTimer) {
+          clearTimeout(state.hudIdleTimer);
+          state.hudIdleTimer = null;
+        }
+
+        document.body.classList.remove('theater-mode', 'hud-hidden');
+        dom.expandFullIcon.classList.remove('hidden');
+        dom.compressFullIcon.classList.add('hidden');
+        dom.exitFullViewPill.classList.add('hidden');
+        dom.exitFullViewPill.classList.remove('opacity-0', 'pointer-events-none');
+
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        } catch (_) {}
+
+        if (!state.isPlaying) {
+          releaseScreenWakeLock();
+        }
+
+        if (state.activeLineIndex >= 0 && !state.userManualScroll) {
+          computeTargetScrollForLine(state.activeLineIndex);
+        }
+      }
+
+      function toggleFullView() {
+        if (state.isFullView) {
+          exitFullView();
+        } else {
+          enterFullView();
+        }
       }
 
       // =========================================================================
@@ -874,7 +1147,6 @@
         const savedState = localStorage.getItem(STORAGE.OAUTH_STATE);
         const codeVerifier = localStorage.getItem(STORAGE.CODE_VERIFIER);
 
-        // Clean URL immediately
         window.history.replaceState({}, document.title, getRedirectUri());
 
         if (!codeVerifier || (savedState && returnedState !== savedState)) {
@@ -921,7 +1193,6 @@
           localStorage.setItem(STORAGE.REFRESH_TOKEN, tokenData.refresh_token);
         }
         const expiresInSec = Number(tokenData.expires_in || 3600);
-        // Renew 60 seconds prior to actual expiration
         state.expiresAt = Date.now() + (expiresInSec - 60) * 1000;
 
         localStorage.setItem(STORAGE.ACCESS_TOKEN, state.accessToken);
@@ -978,7 +1249,6 @@
         });
 
         if (res.status === 401) {
-          // Force refresh once
           state.expiresAt = 0;
           const refreshed = await ensureValidAccessToken();
           if (!refreshed) return null;
@@ -1010,7 +1280,6 @@
             const minutes = parseInt(match[1], 10);
             const seconds = parseInt(match[2], 10);
             const fractionStr = match[3] || '0';
-            // Normalize 2-digit centiseconds (.45 -> 450ms) or 3-digit milliseconds (.450 -> 450ms)
             const ms = fractionStr.length === 1
               ? parseInt(fractionStr, 10) * 100
               : fractionStr.length === 2
@@ -1040,7 +1309,6 @@
           return state.lyricsCache.get(cacheKey);
         }
 
-        // Demo track shortcut
         if (track.demoLrc) {
           const parsed = parseLrc(track.demoLrc);
           const payload = { type: 'synced', lines: parsed };
@@ -1099,7 +1367,6 @@
           if (searchRes.ok) {
             const results = await searchRes.json();
             if (Array.isArray(results) && results.length > 0) {
-              // Prefer the first result with syncedLyrics
               const syncedHit = results.find((item) => item && item.syncedLyrics);
               if (syncedHit) {
                 const payload = { type: 'synced', lines: parseLrc(syncedHit.syncedLyrics) };
@@ -1137,16 +1404,19 @@
       }
 
       // =========================================================================
-      // LYRICS RENDERING & KINETIC SYNCHRONIZATION
+      // LYRICS RENDERING, SPRING PHYSICS SCROLL & REAL-TIME VOCAL SWEEP
       // =========================================================================
       function renderLyricsStage(lyricsPayload, track) {
         state.lyricsType = lyricsPayload.type;
         state.parsedLines = lyricsPayload.lines || [];
         state.activeLineIndex = -1;
         state.userManualScroll = false;
+        state.currentScrollY = 0;
+        state.targetScrollY = 0;
         dom.recenterBtn.classList.add('hidden');
 
         dom.lyricsContainer.innerHTML = '';
+        dom.lyricsViewport.scrollTop = 0;
 
         if (lyricsPayload.type === 'loading') {
           dom.lyricsContainer.innerHTML = `
@@ -1165,7 +1435,7 @@
 
         if (lyricsPayload.type === 'instrumental') {
           dom.lyricsContainer.innerHTML = `
-            <div class="py-16 space-y-3">
+            <div class="py-16 space-y-3 lyric-cascade-enter">
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/80">
                 <span>♪</span> Instrumental Track
               </div>
@@ -1182,7 +1452,7 @@
 
         if (lyricsPayload.type === 'none' || state.parsedLines.length === 0) {
           dom.lyricsContainer.innerHTML = `
-            <div class="py-16 space-y-3">
+            <div class="py-16 space-y-3 lyric-cascade-enter">
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white/75">
                 Lyrics Unavailable
               </div>
@@ -1197,25 +1467,32 @@
           return;
         }
 
-        // Render Synced or Plain Lines
+        // Render Synced or Plain Lines with Staggered Upward Cascade Entrance
         const fragment = document.createDocumentFragment();
         state.parsedLines.forEach((line, idx) => {
           const p = document.createElement('p');
           p.dataset.index = String(idx);
           p.textContent = line.text;
 
+          // Stagger initial visible lines smoothly
+          if (idx < 14) {
+            p.style.animationDelay = `${idx * 38}ms`;
+          }
+
           if (lyricsPayload.type === 'synced') {
-            p.className = 'lyric-line upcoming font-extrabold tracking-tight px-3 py-2';
+            p.className = 'lyric-line dist-far lyric-cascade-enter font-extrabold tracking-tight px-3 py-2';
             p.title = `Jump to ${formatTime(line.timeMs)}`;
-            p.addEventListener('click', () => handleLyricLineClick(idx));
+            p.addEventListener('click', (e) => {
+              e.stopPropagation();
+              handleLyricLineClick(idx);
+            });
           } else {
-            p.className = 'lyric-line plain font-bold tracking-tight px-3 py-1.5';
+            p.className = 'lyric-line plain lyric-cascade-enter font-bold tracking-tight px-3 py-1.5';
           }
 
           fragment.appendChild(p);
         });
 
-        // Subtle source credit footer inside lyrics scroll
         const credit = document.createElement('div');
         credit.className = 'pt-10 pb-4 px-3 text-xs font-medium text-white/35';
         credit.textContent = lyricsPayload.type === 'synced'
@@ -1224,7 +1501,6 @@
         fragment.appendChild(credit);
 
         dom.lyricsContainer.appendChild(fragment);
-        dom.lyricsViewport.scrollTo({ top: 0, behavior: 'instant' });
       }
 
       function escapeHtml(str) {
@@ -1233,10 +1509,21 @@
         return div.innerHTML;
       }
 
-      function updateActiveLyricLine(effectiveProgressMs) {
+      function computeTargetScrollForLine(index) {
+        const targetEl = dom.lyricsContainer.children[index];
+        if (!targetEl) return;
+
+        const viewportHeight = dom.lyricsViewport.clientHeight;
+        const targetTop = targetEl.offsetTop;
+        const targetHeight = targetEl.offsetHeight;
+        // Optical focal point: 38% from top (Apple Music Sing standard)
+        const desiredScrollTop = targetTop - viewportHeight * 0.38 + targetHeight / 2;
+        state.targetScrollY = Math.max(0, desiredScrollTop);
+      }
+
+      function updateActiveLyricAndSweep(effectiveProgressMs) {
         if (state.lyricsType !== 'synced' || state.parsedLines.length === 0) return;
 
-        // Binary search for the last line whose timeMs <= effectiveProgressMs
         const lines = state.parsedLines;
         let low = 0;
         let high = lines.length - 1;
@@ -1252,43 +1539,52 @@
           }
         }
 
-        if (foundIndex === state.activeLineIndex) return;
-        state.activeLineIndex = foundIndex;
-
         const children = dom.lyricsContainer.children;
-        for (let i = 0; i < lines.length; i++) {
-          const el = children[i];
-          if (!el) continue;
-          el.classList.remove('past', 'active', 'upcoming');
-          if (i < foundIndex) {
-            el.classList.add('past');
-          } else if (i === foundIndex) {
-            el.classList.add('active');
-          } else {
-            el.classList.add('upcoming');
+
+        // Update progressive distance classes when active line changes
+        if (foundIndex !== state.activeLineIndex) {
+          state.activeLineIndex = foundIndex;
+
+          for (let i = 0; i < lines.length; i++) {
+            const el = children[i];
+            if (!el) continue;
+            el.classList.remove('dist-0', 'dist-1', 'dist-2', 'dist-far', 'past-line');
+
+            if (foundIndex === -1) {
+              // Before first lyric line starts
+              if (i === 0) el.classList.add('dist-1');
+              else if (i === 1) el.classList.add('dist-2');
+              else el.classList.add('dist-far');
+            } else if (i < foundIndex) {
+              el.classList.add('past-line');
+            } else if (i === foundIndex) {
+              el.classList.add('dist-0');
+            } else {
+              const dist = i - foundIndex;
+              if (dist === 1) el.classList.add('dist-1');
+              else if (dist === 2) el.classList.add('dist-2');
+              else el.classList.add('dist-far');
+            }
+          }
+
+          if (foundIndex >= 0 && !state.userManualScroll) {
+            computeTargetScrollForLine(foundIndex);
           }
         }
 
-        if (foundIndex >= 0 && !state.userManualScroll) {
-          scrollLineToCenter(foundIndex);
+        // Update real-time luminous karaoke sweep (--line-progress) at 60/120fps
+        if (foundIndex >= 0 && children[foundIndex]) {
+          const lineStartMs = lines[foundIndex].timeMs;
+          const nextStartMs =
+            foundIndex + 1 < lines.length
+              ? lines[foundIndex + 1].timeMs
+              : Math.max(lineStartMs + 3500, state.durationMs || lineStartMs + 3500);
+          const spanMs = Math.max(250, nextStartMs - lineStartMs);
+          const ratio = Math.min(1, Math.max(0, (effectiveProgressMs - lineStartMs) / spanMs));
+          // Slightly lead the gradient sweep so vocals feel responsive
+          const pct = Math.min(100, (ratio * 105).toFixed(2));
+          children[foundIndex].style.setProperty('--line-progress', `${pct}%`);
         }
-      }
-
-      function scrollLineToCenter(index) {
-        const targetEl = dom.lyricsContainer.children[index];
-        if (!targetEl) return;
-
-        const viewport = dom.lyricsViewport;
-        const viewportHeight = viewport.clientHeight;
-        const targetTop = targetEl.offsetTop;
-        const targetHeight = targetEl.offsetHeight;
-        // Slightly above exact center (44%) feels natural like Apple Music Sing
-        const desiredScrollTop = targetTop - viewportHeight * 0.44 + targetHeight / 2;
-
-        viewport.scrollTo({
-          top: Math.max(0, desiredScrollTop),
-          behavior: 'smooth',
-        });
       }
 
       // =========================================================================
@@ -1299,7 +1595,6 @@
         state.currentTrack = newTrack;
         state.durationMs = newTrack.duration_ms || 0;
 
-        // Update compact header pill & bottom player dock immediately
         const artistStr = newTrack.artists.join(', ');
         dom.headerTrackTitle.textContent = newTrack.name;
         dom.headerTrackArtist.textContent = artistStr;
@@ -1312,19 +1607,17 @@
           crossfadeAmbientBackground(newTrack.artwork);
         }
 
-        // Immediately switch stage to loading skeleton while fetching lyrics
         renderLyricsStage({ type: 'loading', lines: [] }, newTrack);
 
         const lyricsPayload = await fetchLyricsForTrack(newTrack);
-        // Ignore stale async fetch if user already skipped to another track
         if (switchToken !== state.lastTrackSwitchToken) return;
 
         renderLyricsStage(lyricsPayload, newTrack);
-        updateActiveLyricLine(getInterpolatedProgressMs() + state.offsetMs);
+        updateActiveLyricAndSweep(getInterpolatedProgressMs() + state.offsetMs);
       }
 
       // =========================================================================
-      // 60FPS PLAYBACK INTERPOLATION & SPOTIFY POLLING ENGINE
+      // 60/120FPS SPRING PHYSICS & PLAYBACK INTERPOLATION LOOP
       // =========================================================================
       function getInterpolatedProgressMs() {
         if (!state.currentTrack) return 0;
@@ -1340,8 +1633,12 @@
 
       function startAnimationLoop() {
         if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.lastFramePerfNow = performance.now();
 
-        function tick() {
+        function tick(now) {
+          const dt = Math.min(0.05, Math.max(0.001, (now - state.lastFramePerfNow) / 1000));
+          state.lastFramePerfNow = now;
+
           if (state.mode !== 'idle' && state.currentTrack) {
             const currentMs = getInterpolatedProgressMs();
 
@@ -1356,10 +1653,24 @@
                 dom.currentTimeLabel.textContent = formatTime(currentMs);
               }
 
-              // Sync lyrics with user offset applied
-              updateActiveLyricLine(currentMs + state.offsetMs);
+              // Sync active lyric line & luminous vocal gradient sweep
+              updateActiveLyricAndSweep(currentMs + state.offsetMs);
+
+              // Frame-rate-independent spring-damped scroll physics
+              if (state.lyricsType === 'synced' && !state.userManualScroll) {
+                const diff = state.targetScrollY - state.currentScrollY;
+                if (Math.abs(diff) > 0.25) {
+                  const alpha = 1 - Math.exp(-SPRING_STIFFNESS * dt);
+                  state.currentScrollY += diff * alpha;
+                  dom.lyricsViewport.scrollTop = state.currentScrollY;
+                }
+              } else if (state.userManualScroll) {
+                // Keep spring state aligned with user's manual scroll position
+                state.currentScrollY = dom.lyricsViewport.scrollTop;
+              }
             }
           }
+
           state.rafId = requestAnimationFrame(tick);
         }
 
@@ -1375,10 +1686,14 @@
           dom.eqIndicator.classList.remove('eq-paused');
           dom.playIcon.classList.add('hidden');
           dom.pauseIcon.classList.remove('hidden');
+          requestScreenWakeLock();
         } else {
           dom.eqIndicator.classList.add('eq-paused');
           dom.playIcon.classList.remove('hidden');
           dom.pauseIcon.classList.add('hidden');
+          if (!state.isFullView) {
+            releaseScreenWakeLock();
+          }
         }
       }
 
@@ -1390,7 +1705,6 @@
           if (!res) return;
 
           if (res.status === 204) {
-            // No active playback session on Spotify
             if (state.isPlaying) {
               setPlaybackState(false, state.baseProgressMs);
             }
@@ -1422,7 +1736,6 @@
 
           setPlaybackState(data.is_playing, data.progress_ms || 0);
 
-          // Detect song change immediately
           if (!state.currentTrack || state.currentTrack.id !== incomingTrack.id) {
             await onTrackChanged(incomingTrack);
           }
@@ -1435,7 +1748,6 @@
         stopAllTimers();
         state.mode = 'spotify';
 
-        // Update UI chrome
         dom.setupOverlay.classList.add('hidden');
         dom.lyricsViewport.classList.remove('hidden');
         dom.playerDock.classList.remove('hidden');
@@ -1443,7 +1755,7 @@
         dom.disconnectBtn.classList.remove('hidden');
         dom.simulateTransitionBtn.classList.add('hidden');
 
-        dom.modeBadge.textContent = 'SPOTIFY LIVE';
+        dom.modeBadge.textContent = 'LIVE';
         dom.modeBadge.classList.remove('hidden');
         dom.connectionDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
         dom.connectionLabel.textContent = 'Connected';
@@ -1468,14 +1780,14 @@
         dom.disconnectBtn.classList.remove('hidden');
         dom.simulateTransitionBtn.classList.remove('hidden');
 
-        dom.modeBadge.textContent = 'DEMO MODE';
+        dom.modeBadge.textContent = 'DEMO';
         dom.modeBadge.classList.remove('hidden');
         dom.connectionDot.className = 'w-2 h-2 rounded-full bg-amber-400';
-        dom.connectionLabel.textContent = 'Demo Active';
+        dom.connectionLabel.textContent = 'Demo';
 
         loadDemoTrack(0, true);
         startAnimationLoop();
-        showToast('Live Demo active! Tap any lyric line to seek or simulate a song transition.', 'success');
+        showToast('Live Demo active! Tap any lyric line to seek or test Full View.', 'success');
       }
 
       function loadDemoTrack(index, autoPlay = true) {
@@ -1508,7 +1820,7 @@
       async function seekToPositionMs(targetMs) {
         const clampedMs = Math.max(0, Math.min(state.durationMs || targetMs, Math.round(targetMs)));
         setPlaybackState(state.isPlaying, clampedMs);
-        updateActiveLyricLine(clampedMs + state.offsetMs);
+        updateActiveLyricAndSweep(clampedMs + state.offsetMs);
 
         if (state.mode === 'spotify') {
           try {
@@ -1528,10 +1840,13 @@
         const line = state.parsedLines[lineIndex];
         if (!line || line.timeMs == null) return;
 
-        // Resume auto-centering immediately on click
         state.userManualScroll = false;
+        state.currentScrollY = dom.lyricsViewport.scrollTop;
         dom.recenterBtn.classList.add('hidden');
         seekToPositionMs(line.timeMs);
+        if (state.isFullView) {
+          showTheaterHudTemporarily();
+        }
       }
 
       async function togglePlayPause() {
@@ -1613,6 +1928,11 @@
 
       function disconnectSession(notify = true) {
         stopAllTimers();
+        if (state.isFullView) {
+          exitFullView();
+        }
+        releaseScreenWakeLock();
+
         state.mode = 'idle';
         state.accessToken = null;
         state.refreshToken = null;
@@ -1650,14 +1970,12 @@
       // EVENT LISTENERS & INITIALIZATION
       // =========================================================================
       function initEventListeners() {
-        // Persist Client ID edits
         dom.clientIdInput.addEventListener('input', (e) => {
           const val = e.target.value.trim();
           state.clientId = val;
           localStorage.setItem(STORAGE.CLIENT_ID, val);
         });
 
-        // Copy Redirect URI using iframe-safe execCommand fallback
         dom.copyRedirectBtn.addEventListener('click', () => {
           const uri = getRedirectUri();
           const tempInput = document.createElement('textarea');
@@ -1679,13 +1997,11 @@
           document.body.removeChild(tempInput);
         });
 
-        // Primary Mode Buttons
         dom.connectSpotifyBtn.addEventListener('click', initiateSpotifyLogin);
         dom.tryDemoBtn.addEventListener('click', startDemoMode);
         dom.disconnectBtn.addEventListener('click', () => disconnectSession(true));
         dom.simulateTransitionBtn.addEventListener('click', () => triggerNextDemoTrack(false));
 
-        // Open Setup Overlay Toggle (when active)
         dom.openSetupBtn.addEventListener('click', () => {
           if (state.mode === 'idle') return;
           const isHidden = dom.setupOverlay.classList.contains('hidden');
@@ -1702,6 +2018,7 @@
         function updateOffsetDisplay() {
           const sec = (state.offsetMs / 1000).toFixed(2);
           dom.offsetResetBtn.textContent = `${state.offsetMs > 0 ? '+' : ''}${sec}s`;
+          if (state.isFullView) showTheaterHudTemporarily();
         }
 
         dom.offsetMinusBtn.addEventListener('click', () => {
@@ -1720,20 +2037,23 @@
           showToast('Lyric sync offset reset to 0.00s', 'info');
         });
 
-        // Manual Scroll Detection -> Pause Auto-Scroll Temporarily
+        // Manual Scroll Detection -> Yield to User Scroll, then Spring-Glide Back After 2.2s
         function handleUserScrollInteraction() {
+          if (state.isFullView) showTheaterHudTemporarily();
           if (state.lyricsType !== 'synced') return;
+
           state.userManualScroll = true;
           dom.recenterBtn.classList.remove('hidden');
 
           if (state.manualScrollTimer) clearTimeout(state.manualScrollTimer);
           state.manualScrollTimer = setTimeout(() => {
             state.userManualScroll = false;
+            state.currentScrollY = dom.lyricsViewport.scrollTop;
             dom.recenterBtn.classList.add('hidden');
             if (state.activeLineIndex >= 0) {
-              scrollLineToCenter(state.activeLineIndex);
+              computeTargetScrollForLine(state.activeLineIndex);
             }
-          }, 5500);
+          }, 2200);
         }
 
         dom.lyricsViewport.addEventListener('wheel', handleUserScrollInteraction, { passive: true });
@@ -1741,12 +2061,30 @@
 
         dom.recenterBtn.addEventListener('click', () => {
           state.userManualScroll = false;
+          state.currentScrollY = dom.lyricsViewport.scrollTop;
           dom.recenterBtn.classList.add('hidden');
           if (state.manualScrollTimer) clearTimeout(state.manualScrollTimer);
           if (state.activeLineIndex >= 0) {
-            scrollLineToCenter(state.activeLineIndex);
+            computeTargetScrollForLine(state.activeLineIndex);
           }
         });
+
+        // Tap anywhere on the stage in Theater Full View to toggle HUD visibility
+        dom.karaokeStage.addEventListener('click', (e) => {
+          if (!state.isFullView) return;
+          if (e.target.closest('button')) return;
+          if (document.body.classList.contains('hud-hidden')) {
+            showTheaterHudTemporarily();
+          } else {
+            document.body.classList.add('hud-hidden');
+            dom.exitFullViewPill.classList.add('opacity-0', 'pointer-events-none');
+            if (state.hudIdleTimer) clearTimeout(state.hudIdleTimer);
+          }
+        });
+
+        // Keep HUD alive while interacting with top bar or player dock in Theater Full View
+        dom.topHudBar.addEventListener('pointerdown', showTheaterHudTemporarily);
+        dom.playerDock.addEventListener('pointerdown', showTheaterHudTemporarily);
 
         // Transport Controls
         dom.playPauseBtn.addEventListener('click', togglePlayPause);
@@ -1759,6 +2097,7 @@
           const ratio = Number(dom.progressScrubber.value) / 1000;
           const previewMs = ratio * (state.durationMs || 0);
           dom.currentTimeLabel.textContent = formatTime(previewMs);
+          if (state.isFullView) showTheaterHudTemporarily();
         });
 
         dom.progressScrubber.addEventListener('change', () => {
@@ -1775,29 +2114,33 @@
           state.fontSizeIndex = (state.fontSizeIndex + 1) % fontPresets.length;
           dom.lyricsViewport.classList.add(fontPresets[state.fontSizeIndex]);
           if (state.activeLineIndex >= 0 && !state.userManualScroll) {
-            scrollLineToCenter(state.activeLineIndex);
+            computeTargetScrollForLine(state.activeLineIndex);
+          }
+          if (state.isFullView) showTheaterHudTemporarily();
+        });
+
+        // Hybrid Full View Toggle & Exit Pill
+        dom.fullscreenBtn.addEventListener('click', toggleFullView);
+        dom.exitFullViewPill.addEventListener('click', (e) => {
+          e.stopPropagation();
+          exitFullView();
+        });
+
+        // Sync state if user exits native fullscreen via Escape key
+        document.addEventListener('fullscreenchange', () => {
+          if (!document.fullscreenElement && state.isFullView && !isIosDevice()) {
+            exitFullView();
           }
         });
 
-        // Fullscreen Toggle
-        dom.fullscreenBtn.addEventListener('click', async () => {
-          try {
-            if (!document.fullscreenElement) {
-              await document.documentElement.requestFullscreen();
-            } else {
-              await document.exitFullscreen();
-            }
-          } catch (err) {
-            showToast('Fullscreen is restricted in this embedded view.', 'warn');
-          }
-        });
-
-        // Keyboard Shortcuts (Space for play/pause when not typing in input)
+        // Keyboard Shortcuts
         window.addEventListener('keydown', (e) => {
           if (document.activeElement === dom.clientIdInput) return;
           if (e.code === 'Space' && state.mode !== 'idle') {
             e.preventDefault();
             togglePlayPause();
+          } else if (e.code === 'Escape' && state.isFullView) {
+            exitFullView();
           }
         });
       }
@@ -1810,7 +2153,6 @@
         dom.redirectUriDisplay.textContent = getRedirectUri();
         initEventListeners();
 
-        // Check if returning from Spotify PKCE OAuth redirect
         const callbackSucceeded = await handleOAuthCallbackIfPresent();
         if (callbackSucceeded || state.accessToken) {
           startSpotifyMode();
